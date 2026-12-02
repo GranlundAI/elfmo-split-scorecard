@@ -81,6 +81,7 @@ The full command reference, the task plug-in interface and the settings are in [
 | You want to | Read |
 |---|---|
 | The idea in two minutes | [`docs/partner-proposal.md`](docs/partner-proposal.md) |
+| The slides: the idea, the five case sets and every result | the [deck](https://htmlpreview.github.io/?https://github.com/GranlundAI/elfmo-split-scorecard/blob/main/docs/presentation.html) (`docs/presentation.html`) |
 | What a partner needs to do | [`docs/partner-guide.md`](docs/partner-guide.md), or the illustrated [partner guide](https://htmlpreview.github.io/?https://github.com/GranlundAI/elfmo-split-scorecard/blob/main/docs/partner-guide.html) (`docs/partner-guide.html`) |
 | Exactly which files are produced and shared | [`docs/file-contract.md`](docs/file-contract.md), with complete example files in [`docs/contract-examples/`](docs/contract-examples/) |
 | The full concept and its limits | [`docs/concept.md`](docs/concept.md) |

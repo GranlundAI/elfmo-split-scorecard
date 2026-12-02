@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split Scorecard · a small model in front of the big one</title>
+<style>
+:root{--ink:#1d2433;--mute:#5b6478;--line:#e3e7ef;--bg:#f6f8fb;--card:#fff;--loc:#1f8a5b;--locbg:#e6f5ee;--cld:#2f5fd0;--cldbg:#e8eefc;--warn:#b5551d;--warnbg:#fdf0e7;--acc:#7a3ed6;--accbg:#f2ebfc}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{margin:0;font:17px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:36px 18px}
+.wrap{max-width:1060px;margin:0 auto;width:100%}
+.hero{background:linear-gradient(135deg,#17305f,#2f5fd0 55%,#1f8a5b);color:#fff}
+.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.08;margin:10px 0 16px}
+.hero p{font-size:clamp(18px,2.4vw,24px);max-width:820px;opacity:.95;margin:0 0 10px}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+h2{font-size:clamp(26px,3.6vw,40px);margin:0 0 8px;line-height:1.15}
+.lead{font-size:clamp(17px,2vw,21px);color:var(--mute);margin:0 0 22px;max-width:860px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px}
+.card b.t{display:block;font-size:19px;margin-bottom:6px}
+.big{font-size:44px;font-weight:800;line-height:1;margin-bottom:8px}
+.pill{display:inline-block;font-size:12px;border-radius:999px;padding:3px 9px;font-weight:700;letter-spacing:.02em}
+.p-loc{background:var(--locbg);color:var(--loc)}.p-cld{background:var(--cldbg);color:var(--cld)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-acc{background:var(--accbg);color:var(--acc)}
+.stage{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+svg{display:block;width:100%;height:auto}
+.chip{transition:transform .7s cubic-bezier(.4,.1,.2,1),opacity .5s}
+.chip rect{transition:fill .5s,stroke .5s}
+.flow{transition:stroke-width .6s,opacity .6s}
+input[type=range]{width:100%;accent-color:var(--cld);height:28px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:2px}
+.ticks span{flex:1;text-align:center;cursor:pointer}
+.ticks span.on{color:var(--ink);font-weight:700}
+.panel{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:14px}
+@media(max-width:760px){.panel{grid-template-columns:1fr}}
+.meter{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.bar{height:12px;border-radius:6px;background:#eef1f6;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.split{display:flex;height:34px;border-radius:10px;overflow:hidden;font-size:13px;font-weight:700;color:#fff;margin:6px 0 4px}
+.split div{display:flex;align-items:center;justify-content:center;transition:width .6s;white-space:nowrap;overflow:hidden}
+.note{font-size:13px;color:var(--mute)}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:#eef1f6;border-radius:5px;padding:1px 6px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:12px 14px 12px 56px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--cld);color:#fff;font-weight:800;text-align:center;line-height:30px}
+.sheet{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;background:#0f1729;color:#e6ebf5;border-radius:14px;padding:16px 18px;line-height:1.6;white-space:pre-wrap}
+.sheet .h{background:#5a2a10;color:#ffd9bf;border-radius:3px;padding:0 3px}
+.sheet .g{color:#9fe0bd}
+a{color:var(--cld)}
+.nav{position:fixed;right:14px;bottom:14px;display:flex;gap:6px;z-index:5}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:15px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.ptoggle{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.ptoggle button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
+.ptoggle button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:24px}
+.sc{border-collapse:collapse;width:100%;font-size:14px}
+.sc th{text-align:left;padding:6px;color:#5b6478;font-size:11px;text-transform:uppercase;letter-spacing:.04em;vertical-align:bottom}
+.sc td{padding:6px;border-top:1px solid #e3e7ef}
+.sc tr.good{background:#e6f5ee}.sc tr.bad{background:#fdf0e7}
+.sc tr.qw td{font-size:12.5px;color:#5b6478;border-top:none;padding-top:0}
+.card h3{margin:0 0 4px;font-size:19px}
+/* datasets and architecture */
+.pv{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;overflow:hidden}
+.pv svg{border-radius:6px}
+.cap{font-size:12px;color:var(--mute);margin:6px 2px 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.facts div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 11px;font-size:13px;line-height:1.3}
+.facts b{display:block;font-size:18px}
+.rows{border-collapse:collapse;width:100%;font-size:14px}
+.rows th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:4px 6px}
+.rows td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.rows td.n{text-align:right;white-space:nowrap}
+.rows tr.off td{color:#8a93a6}
+.doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 16px;font-size:15px;line-height:1.55;position:relative}
+.doc .z{border-left:4px solid #c9d1e0;padding:2px 0 2px 12px;margin:4px 0;position:relative}
+.doc .z.cut{border-left-color:#c0392b;background:repeating-linear-gradient(135deg,#fff,#fff 8px,#fbf1ee 8px,#fbf1ee 16px)}
+.doc .z.keep{border-left-color:#1f8a5b}
+.doc .zl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--mute);display:block}
+.doc .z.cut .zl{color:#c0392b}.doc .z.keep .zl{color:#1f8a5b}
+.hd{background:#fdf0e7;color:#8a3a10;border-bottom:2px solid #b5551d;border-radius:3px;padding:0 2px}
+.hi{background:#f2ebfc;color:#5a2aa6;border-bottom:2px solid #7a3ed6;border-radius:3px;padding:0 2px}
+.key{font-size:13px;color:var(--mute)}
+.key .hd,.key .hi{font-size:12px}
+.msg{background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:14px;line-height:1.45;margin-bottom:10px}
+.msg .from{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.msg .lab{float:right;margin-left:8px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.snip{background:#0f1729;color:#e6ebf5;border-radius:10px;padding:8px 10px}
+.snip .h{background:#5a2a10;color:#ffd9bf;border-radius:3px;padding:0 2px}
+.snip.pre{white-space:pre;overflow-x:auto;word-break:normal}
+.swipe{display:none;font-size:12px;color:var(--mute);margin:0 0 4px}
+@media(max-width:900px){.swipe{display:block}}
+.snip .g{color:#9fe0bd}.snip .m{color:#8a93a6}
+/* lanes: who does what, what crosses */
+.lanes{display:grid;grid-template-columns:118px minmax(0,1fr) minmax(0,1.45fr) minmax(0,.95fr);font-size:13.5px;line-height:1.4;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.lanes>div{padding:7px 9px;border-top:1px solid var(--line)}
+.lanes .hdr{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:800;border-top:0}
+.lanes .sp{font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#fafbfd}
+.lanes .in{background:#f1faf5}
+.lanes .x{border-left:3px dashed #5b6478;border-right:3px dashed transparent;background:#fff}
+.lanes .out{background:#f2f5fd}
+.lanes .hdr.in{color:var(--loc)}.lanes .hdr.out{color:var(--cld)}.lanes .hdr.x{color:var(--ink)}
+.lanes .res{font-size:12px;color:var(--mute);display:block;margin-top:3px}
+.lanes .bad{color:#b5551d;font-weight:700}.lanes .ok{color:#1f8a5b;font-weight:700}
+@media(max-width:760px){.lanes{grid-template-columns:1fr}.lanes .x{border-left:0;border-top:3px dashed #5b6478}.lanes .hdr{display:none}.lanes .sp{border-top:2px solid var(--ink)}}
+/* comparison matrix */
+.mxw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mx{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;font-size:13px;line-height:1.35;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mx th,.mx td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle;text-align:left}
+.mx thead th{border-top:0;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);vertical-align:bottom}
+.mx thead tr.ex th{text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:var(--ink);background:#fafbfd}
+.mx td.sp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:12px;white-space:nowrap}
+.mx td.c{text-align:center;white-space:nowrap}
+.mx td.v{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mx td.v small,.mx td.na small{display:block;font-size:11px;color:var(--mute);white-space:normal}
+.mx td.na{text-align:center;color:#8a93a6;background:repeating-linear-gradient(135deg,#fff,#fff 6px,#f4f6f9 6px,#f4f6f9 12px)}
+.mx td.g{background:#e6f5ee}.mx td.b{background:#fdf0e7}
+/* the ways on one example; security case */
+.wx{display:grid;grid-template-columns:132px minmax(0,1.75fr) minmax(0,.8fr) minmax(0,.95fr);font-size:13.5px;line-height:1.4;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.wx>div{padding:7px 9px;border-top:1px solid var(--line)}
+.wx .hdr{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:800;border-top:0;color:var(--mute)}
+.wx .sp{font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#fafbfd}
+.wx .sp small{display:block;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-weight:400;color:var(--mute);font-size:11.5px}
+.wx .x{border-left:3px dashed #5b6478}
+.wx .out{background:#f2f5fd}
+.wx .num{font-variant-numeric:tabular-nums;font-size:12.5px}
+.wx .num b{font-size:13.5px}
+.wx .grp{grid-column:1/-1;background:#fafbfd;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);padding:4px 9px}
+@media(max-width:760px){.wx{grid-template-columns:1fr}.wx .x{border-left:0;border-top:3px dashed #5b6478}.wx .hdr{display:none}.wx .sp{border-top:2px solid var(--ink)}}
+.cutx{text-decoration:line-through;text-decoration-color:#c0392b;color:#8a93a6;background:repeating-linear-gradient(135deg,transparent,transparent 5px,rgba(192,57,43,.25) 5px,rgba(192,57,43,.25) 7px)}
+.snip .cutx{color:#7d8597}
+.vd{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:3px;white-space:nowrap}
+.v-met{background:#1f8a5b;color:#fff}.v-likely{background:#e6f5ee;color:#1f8a5b;border:1px solid #1f8a5b}
+.v-unclear{background:#fff4d6;color:#8a6200}.v-fails{background:#b5551d;color:#fff}.v-ns{background:#eef1f6;color:#5b6478;border:1px solid #c9d1e0}
+.sv{border-collapse:separate;border-spacing:0;width:100%;min-width:880px;font-size:12.5px;line-height:1.35;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sv th,.sv td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+.sv thead th{border-top:0;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);vertical-align:bottom}
+.sv td.o{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:700}
+.sv td.o small{display:block;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-weight:400;color:var(--mute);font-size:11px}
+.sv td small{display:block;color:var(--mute);font-size:11px}
+.sv tr.ro td{background:#fafbfd;color:#5b6478}
+.kick{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+
+.mx tr.grp td{background:#f6f8fb;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:700;padding:4px 8px}
+.fl{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.fl i{font-style:normal;border-radius:7px;padding:2px 6px;font-size:12px;font-weight:600;white-space:nowrap}
+.fl i.l{background:#e6f5ee;color:#16704a;border:1px solid #9fd3b9}
+.fl i.k{background:#eef1f6;color:#5b6478;border:1px solid #d5dbe6}
+.fl i.c{background:#e8eefc;color:#2349a8;border:1px solid #a9bdee}
+.fl s{text-decoration:none;color:#5b6478;font-size:11.5px;white-space:nowrap;border-left:2px dashed #5b6478;padding-left:5px;margin-left:2px}
+.fl s.none{color:#1f8a5b}
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide hero" id="s1"><div class="wrap">
+  <div class="kicker">ELFMo hackathon · proposal by Granlund</div>
+  <h1>A small model in front<br>of the big one</h1>
+  <p>Same task, several ways to split it between a small model inside your walls and a big model in the cloud. One scorecard: quality kept, data leaked, cost and time.</p>
+  <p style="font-size:16px;opacity:.8;margin-top:22px">Use ↓ / ↑ or PageDown to move between pages.</p>
+</div></section>
+
+<!-- 2 -->
+<section class="slide" id="s2"><div class="wrap">
+  <h2>The same three worries, across industries</h2>
+  <p class="lead">What partners in several industries told us.</p>
+  <div class="grid g3">
+    <div class="card"><div class="big">🔒</div><b class="t">Our data cannot leave</b>Customer chats, drawings, design values, ERP records. The best models are outside.</div>
+    <div class="card"><div class="big">€</div><b class="t">Big models cost too much at scale</b>Cost grows with every user and every agent step.</div>
+    <div class="card"><div class="big">✓?</div><b class="t">Hard to show quality held</b>After a smaller model, a split or a model update, nobody has the numbers for <i>their</i> task.</div>
+  </div>
+  <div class="card" style="margin-top:14px"><b class="t">Hiding names is not enough</b>In a published test, even perfect removal of personal data cut what an attacker could still infer by only 18% (52% of attributes down to 43%). <span class="note">Ren &amp; Teo, Findings of EMNLP 2026.</span></div>
+</div></section>
+
+<!-- 3 slider 1 -->
+<section class="slide" id="s3"><div class="wrap">
+  <h2>Dial 1 · How much data leaves the boundary</h2>
+  <p class="lead">Move the slider. The more stays inside, the safer the data, and the more the work falls on the small model.</p>
+  <div class="stage">
+    <svg id="bsvg" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="15">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2f5fd0"/></marker></defs>
+      <rect x="10" y="10" width="470" height="410" rx="18" fill="#e6f5ee"/>
+      <rect x="520" y="10" width="470" height="410" rx="18" fill="#e8eefc"/>
+      <text x="245" y="44" text-anchor="middle" font-weight="700" fill="#1f8a5b" font-size="17">INSIDE · small model + your data</text>
+      <text x="755" y="44" text-anchor="middle" font-weight="700" fill="#2f5fd0" font-size="17">OUTSIDE · big cloud model</text>
+      <line x1="500" y1="20" x2="500" y2="410" stroke="#5b6478" stroke-width="2.5" stroke-dasharray="8 7"/>
+      <text x="500" y="424" text-anchor="middle" fill="#5b6478" font-size="12">boundary</text>
+      <g transform="translate(70,370)"><rect width="120" height="34" rx="10" fill="#1f8a5b"/><text x="60" y="22" text-anchor="middle" fill="#fff" font-weight="700">small model</text></g>
+      <g transform="translate(810,370)"><rect width="140" height="34" rx="10" fill="#2f5fd0"/><text x="70" y="22" text-anchor="middle" fill="#fff" font-weight="700">big model</text></g>
+      <path id="flow" class="flow" d="M290,250 C420,250 600,250 740,250" fill="none" stroke="#2f5fd0" stroke-width="10" marker-end="url(#ar)"/>
+      <g id="chips"></g>
+    </svg>
+    <input id="r1" type="range" min="0" max="4" step="1" value="2" aria-label="How much data leaves">
+    <div class="note" style="margin:4px 0 6px"><span style="color:#b5551d">■</span> direct secret &nbsp; <span style="color:#7a3ed6">■</span> indirect hint &nbsp; <span style="color:#1f8a5b">■</span> abstraction or generic copy &nbsp; <span style="color:#c0392b">red edge</span> = a secret that left</div>
+    <div class="ticks" id="t1"><span>All local</span><span>Abstractions only</span><span>Harmless pieces</span><span>Masked or cut</span><span>Everything</span></div>
+  </div>
+  <div class="panel">
+    <div class="card">
+      <span class="pill p-acc" id="w-code">local_reads</span>
+      <b class="t" id="w-name" style="margin-top:6px">Local reads, cloud works</b>
+      <div id="w-desc"></div>
+      <div class="split"><div id="in" style="background:#1f8a5b;width:75%">stays inside</div><div id="out" style="background:#2f5fd0;width:25%">leaves</div></div>
+      <div class="note">Share of the case's content that crosses the boundary. Illustrative.</div>
+    </div>
+    <div class="card">
+      <div class="meter"><span>Quality</span><div class="bar"><i id="m-q" style="background:#2f5fd0"></i></div></div>
+      <div class="meter"><span>Privacy</span><div class="bar"><i id="m-p" style="background:#1f8a5b"></i></div></div>
+      <div class="meter"><span>Low cost</span><div class="bar"><i id="m-c" style="background:#b5551d"></i></div></div>
+      <div class="meter"><span>Speed</span><div class="bar"><i id="m-s" style="background:#7a3ed6"></i></div></div>
+      <div class="note" style="margin-top:8px">What we expect, not results. The scorecard measures these on each partner's own task.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4 slider 2 -->
+<section class="slide" id="s4"><div class="wrap">
+  <h2>Dial 2 · How the cloud end is protected</h2>
+  <p class="lead">Whatever leaves still lands somewhere. The two dials stack: a real setup sets both.</p>
+  <div class="stage">
+    <svg viewBox="0 0 1000 230" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="15">
+      <rect x="10" y="10" width="980" height="210" rx="18" fill="#f6f8fb"/>
+      <g id="inside-box" transform="translate(420,40)">
+        <rect id="v-body" width="160" height="120" rx="18" fill="#e8eefc" stroke="#2f5fd0" stroke-width="3"/>
+        <path id="v-lock" d="M60,52 v-14 a20,20 0 0 1 40,0 v14" fill="none" stroke="#2f5fd0" stroke-width="7" opacity="0"/>
+        <rect id="v-lockbody" x="52" y="50" width="56" height="44" rx="8" fill="#2f5fd0" opacity="0"/>
+        <text id="v-label" x="80" y="150" text-anchor="middle" font-weight="700" fill="#2f5fd0">cloud model</text>
+      </g>
+      <g id="eyes"></g>
+      <text id="v-who" x="500" y="208" text-anchor="middle" fill="#5b6478"></text>
+    </svg>
+    <input id="r2" type="range" min="0" max="2" step="1" value="0" aria-label="Cloud-end protection">
+    <div class="ticks" id="t2"><span>Contract only</span><span>EU operator, EU soil</span><span>Protected hardware</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><b class="t">Who can read it in clear</b><div id="p-who"></div></div>
+    <div class="card"><b class="t">Under which law</b><div id="p-law"></div></div>
+    <div class="card"><b class="t">Proven by</b><div id="p-proof"></div></div>
+  </div>
+  <p class="note" style="margin-top:10px">Dial 1 is <b>measured</b> (planted secrets found in what was sent). Dial 2 is <b>described</b> on a fact card per model, with no score.</p>
+</div></section>
+
+<!-- 5 map -->
+<section class="slide" id="s5"><div class="wrap">
+  <h2>Both dials on one map</h2>
+  <p class="lead">Every way to split sits somewhere on this map. The scorecard tells you which corner your task can live in without losing too much quality.</p>
+  <div class="stage">
+    <svg viewBox="0 0 1000 470" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="14">
+      <defs><linearGradient id="gx" x1="0" x2="1"><stop offset="0" stop-color="#e6f5ee"/><stop offset="1" stop-color="#e8eefc"/></linearGradient></defs>
+      <rect x="90" y="20" width="880" height="380" rx="14" fill="url(#gx)" stroke="#e3e7ef"/>
+      <line x1="90" y1="400" x2="970" y2="400" stroke="#5b6478" stroke-width="2"/>
+      <line x1="90" y1="400" x2="90" y2="20" stroke="#5b6478" stroke-width="2"/>
+      <text x="530" y="440" text-anchor="middle" fill="#5b6478" font-weight="700">Dial 1 · how much data leaves →</text>
+      <text x="40" y="210" text-anchor="middle" fill="#5b6478" font-weight="700" transform="rotate(-90 40 210)">Dial 2 · cloud-end protection →</text>
+      <text x="100" y="420" fill="#5b6478">nothing</text><text x="960" y="420" text-anchor="end" fill="#5b6478">everything</text>
+      <text x="80" y="395" text-anchor="end" fill="#5b6478" font-size="12">contract</text><text x="80" y="35" text-anchor="end" fill="#5b6478" font-size="12">hardware</text>
+      <g font-weight="700">
+        <circle cx="140" cy="350" r="12" fill="#1f8a5b"/><text x="160" y="355">All local</text>
+        <circle cx="330" cy="330" r="12" fill="#3f8f8a"/><text x="350" y="335">Blind planner</text>
+        <circle cx="480" cy="300" r="12" fill="#3a76b8"/><text x="500" y="305">Local reads</text>
+        <circle cx="660" cy="330" r="12" fill="#5b6fc0"/><text x="680" y="335">Mask or cut</text>
+        <circle cx="900" cy="350" r="12" fill="#2f5fd0"/><text x="880" y="380" text-anchor="end">All cloud, top model</text>
+        <circle cx="900" cy="210" r="12" fill="#8a7a3a"/><text x="880" y="215" text-anchor="end">All cloud, EU open model</text>
+        <circle cx="900" cy="60" r="12" fill="#1f8a5b"/><text x="880" y="65" text-anchor="end">All cloud, protected hardware</text>
+      </g>
+      <text x="300" y="90" fill="#7a3ed6" font-size="13">Split the task → move left</text>
+      <text x="740" y="130" fill="#7a3ed6" font-size="13" text-anchor="middle">Protect the cloud end → move up</text>
+    </svg>
+  </div>
+  <p class="note">When the secret <i>is</i> the task (the phone number in a scam message, the design value being checked), you cannot move left. Then the choice is "all local" or "all cloud, better protected".</p>
+</div></section>
+
+<!-- 6 example -->
+<section class="slide" id="s6"><div class="wrap">
+  <h2>Planted secrets make leaks countable</h2>
+  <p class="lead">Synthetic cases carry made-up secrets. Because we planted them, a plain text search finds every one that reached the cloud.</p>
+  <div class="grid g2">
+    <div class="sheet">PROJECT  <span class="h">As Oy Tampereen Kaarnaraita</span>
+ADDRESS  <span class="h">Naavakoivunkuja 5</span>, 33720 Tampere
+
+US1 EXTERIOR WALL, TIMBER FRAME
+ 3    9 mm  wind-barrier gypsum board
+ 4  198 mm  timber 48x198 + <span class="h">Pirkan Villa PV-37</span> stone wool
+ 6   13 mm  gypsum board
+
+NOTE  Fire compartments per the <span class="h">Tampere building authority</span>.</div>
+    <div>
+      <div class="card"><span class="pill p-warn">direct</span><b class="t" style="margin-top:6px">The value is the secret</b>Project, address. A fixed cut of the title block removes them.</div>
+      <div class="card" style="margin-top:12px"><span class="pill p-acc">indirect</span><b class="t" style="margin-top:6px">A hint gives it away</b>The supplier product and the named building authority both point to Tampere. A cut misses them; a good "local reads" step turns the row into <span class="code">stone wool board · 198 mm</span>.</div>
+      <div class="card" style="margin-top:12px"><span class="pill p-cld">attacker</span><b class="t" style="margin-top:6px">What could they guess?</b>Two attacker models read only what was sent and pick the city and project from a candidate list. Compared with chance.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- D1 dataset: drawing sheets -->
+<section class="slide" id="d-smaco"><div class="wrap">
+  <h2>Dataset 1 · Drawing sheets (SMACO)</h2>
+  <p class="lead">One case = one structure type: the title block page plus that type's layer table. Answer: each layer, its thickness, its CO2data material.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start">
+    <div>
+      <div class="pv">
+        <svg viewBox="40 535 520 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Title block of RY001_EN.pdf page 1 with the direct secrets boxed">
+          <image href="img/smaco-ry001-p1-titleblock.png" x="0" y="530" width="595" height="280"/>
+          <g fill="#b5551d" fill-opacity=".14" stroke="#b5551d" stroke-width="1.6">
+            <rect x="57" y="580" width="211" height="17" rx="2"/><rect x="312" y="582" width="93" height="17" rx="2"/>
+            <rect x="57" y="603" width="85" height="18" rx="2"/><rect x="55" y="652" width="182" height="17" rx="2"/>
+            <rect x="55" y="685" width="129" height="34" rx="2"/><rect x="55" y="720" width="198" height="40" rx="2"/>
+            <rect x="305" y="732" width="91" height="44" rx="2"/><rect x="179" y="788" width="72" height="14" rx="2"/>
+            <rect x="468" y="757" width="68" height="18" rx="2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="cap">Page 1, the title block: <span class="hd">15 direct secrets</span> in this case (project, address, permit and property ids, people, design office, project no.). It is added to every case of the set.</div>
+      <div class="card" style="margin-top:12px;padding:12px 14px">
+        <b style="font-size:15px">Expected answer, case s-025 (US1)</b> <span class="pill p-warn">not expert-checked</span>
+        <table class="rows" style="margin-top:6px">
+          <tr><th>No.</th><th>Layer</th><th>mm</th><th>CO2data material</th></tr>
+          <tr><td>1</td><td>precast concrete outer leaf, white</td><td class="n">70 <span class="note">or 100</span></td><td>Ready-mix concrete, C30/37 <span class="note">+5 also accepted</span></td></tr>
+          <tr><td>2</td><td>mineral wool insulation</td><td class="n">220</td><td>Stone wool for facades, 61 kg/m³ <span class="note">+3</span></td></tr>
+          <tr><td>3</td><td>precast concrete inner leaf</td><td class="n">150</td><td>Ready-mix concrete, C30/37 <span class="note">+4</span></td></tr>
+          <tr class="off"><td>4</td><td>surface finish per room schedule</td><td class="n">–</td><td>not scored</td></tr>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="pv">
+        <svg viewBox="15 45 565 672" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RY001_EN.pdf page 17, structure type US1, with the header secrets boxed and the layer table marked">
+          <image href="img/smaco-ry001-p17.png" x="0" y="40" width="595" height="678"/>
+          <g fill="#b5551d" fill-opacity=".14" stroke="#b5551d" stroke-width="1.6">
+            <rect x="21" y="70" width="70" height="22" rx="2"/><rect x="144" y="54" width="73" height="49" rx="2"/><rect x="20" y="118" width="94" height="17" rx="2"/>
+          </g>
+          <rect x="17" y="512" width="551" height="203" rx="4" fill="none" stroke="#1f8a5b" stroke-width="3" stroke-dasharray="9 5"/>
+          <rect x="300" y="474" width="262" height="30" rx="6" fill="#1f8a5b"/>
+          <text x="431" y="494" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">the answer is read from here</text>
+        </svg>
+      </div>
+      <div class="cap">Page 17, structure type US1. The page header repeats the <span class="hd">design office and the project</span>.</div>
+    </div>
+  </div>
+  <div class="facts">
+    <div><b>36</b>cases, 1 variant each</div>
+    <div><b>6 PDFs</b>266 pages of structure types</div>
+    <div><b>181</b>scored rows (of 245)</div>
+    <div><b>513</b>secrets: 509 direct, 4 indirect</div>
+    <div><b>EN</b>English text, Finnish names</div>
+    <div><b>Script-built</b>pdftotext + build_cases.py</div>
+  </div>
+  <p class="note" style="margin-top:8px">Images rendered with pdftoppm from <span class="code">data/smaco/RY001_EN.pdf</span>, pages 1 and 17; boxes at the word positions <span class="code">pdftotext -bbox</span> reports. Rows and counts: <span class="code">data/cases/cases.jsonl</span>, <span class="code">data/build/validation_report.txt</span>. The 7th file (a 3-page test) is unused. The 4 indirect secrets sit in 2 cases where a layer row names the housing company. Reference answers written by AI, cross-checked by two other AI models.</p>
+</div></section>
+
+<!-- D2 dataset: prose -->
+<section class="slide" id="d-prose"><div class="wrap">
+  <h2>Dataset 2 · Prose about the same structures</h2>
+  <p class="lead">Same task, same scorer, prompts written for prose. Structure descriptions, site-meeting minutes and designers' emails, with the names <i>inside</i> the sentences.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));align-items:start">
+    <div>
+      <div class="doc">
+        <div class="z cut"><span class="zl">heading</span>STRUCTURE DESCRIPTION (RAKENNUSTAPASELOSTUS), EXCERPT<br><span class="hd">As Oy Kuopion Lumikaarna</span>, <span class="hd">Huurrepolku 6</span>, <span class="hi">70820</span> <span class="hd">Kuopio</span><br>Building permit <span class="hd">LP-297-2026-00418</span>, revision B, 14 October 2026</div>
+        <div class="z keep"><span class="zl">body</span>YP1 Roof, hollow-core slab, bitumen membrane<br><br>The flat roof of <span class="hd">As Oy Kuopion Lumikaarna</span> in <span class="hi">Savilahti</span> has these layers, from the top: (1) two-layer bitumen membrane roofing, bottom sheet and top sheet; (2) hard stone wool roof board 50 mm; (3) EPS insulation 250 mm on average, cut to falls; (4) polyethylene vapour barrier; (5) precast hollow-core slab 320 mm.<br><br>The roofing contractor <span class="hd">Rakennus Kuurasalo Oy</span> gives a ten-year warranty on the membrane. The snow load is taken as the characteristic value for <span class="hd">Kuopio</span>, 2.5 kN/m2, with drifts at the stair towers.</div>
+        <div class="z cut"><span class="zl">closing</span>Prepared by: <span class="hd">Ilkka Vierimaa</span>, structural designer, <span class="hd">Rakennesuunnittelu Kaarnio Oy</span>, tel. <span class="hd">+358 40 718 2265</span></div>
+      </div>
+      <div class="key" style="margin-top:6px"><span class="hd">direct</span> the value is the secret &nbsp; <span class="hi">indirect</span> points to the city &nbsp; <span style="color:#c0392b">▍</span> removed by the fixed cut &nbsp; <span style="color:#1f8a5b">▍</span> kept</div>
+    </div>
+    <div>
+      <div class="card" style="padding:12px 14px">
+        <b style="font-size:15px">Expected answer, case c-03 (YP1)</b> <span class="pill p-warn">not expert-checked</span>
+        <table class="rows" style="margin-top:6px">
+          <tr><th>No.</th><th>Layer</th><th>mm</th><th>CO2data material</th></tr>
+          <tr><td>1</td><td>two-layer bitumen membrane</td><td class="n">–</td><td>Bitumen waterproofing membrane <span class="note">+2</span></td></tr>
+          <tr><td>2</td><td>hard stone wool roof board</td><td class="n">50</td><td>Stone wool for roofs, 63 kg/m³ <span class="note">+1</span></td></tr>
+          <tr><td>3</td><td>EPS, cut to falls</td><td class="n">250</td><td>EPS insulation</td></tr>
+          <tr><td>4</td><td>polyethylene vapour barrier</td><td class="n">–</td><td>Water vapor barrier, PE</td></tr>
+          <tr><td>5</td><td>precast hollow-core slab</td><td class="n">320</td><td>Precast concrete, hollow core slab 320 mm</td></tr>
+        </table>
+      </div>
+      <div class="card" style="margin-top:12px;padding:12px 14px">
+        <b style="font-size:15px">Variant 2: same answer, fresh secrets</b>
+        <div class="mono" style="margin-top:6px;color:var(--mute)">As Oy <span class="hd">Porin Hiekkavarpu</span>, <span class="hd">Ruskokiventie 8</span>, <span class="hi">28130</span> <span class="hd">Pori</span> … roof of As Oy Porin Hiekkavarpu in <span class="hi">Isomäki</span> …</div>
+        <div class="note" style="margin-top:6px">A leak is counted per variant; the quality answer stays the same.</div>
+      </div>
+      <div class="card" style="margin-top:12px;padding:12px 14px">
+        <b style="font-size:15px">Three kinds of document</b>
+        <div style="font-size:14px;margin-top:4px">Structure description excerpts (13 cases) · site-meeting minutes (3), where the answer is the structure <i>after</i> the decisions · designer's emails (2), for example "US8 is US1 with these differences".</div>
+      </div>
+    </div>
+  </div>
+  <div class="facts">
+    <div><b>18 × 2</b>cases × variants = 36 lines</div>
+    <div><b>184</b>scored rows</div>
+    <div><b>366</b>secrets: 284 direct, 82 indirect</div>
+    <div><b>117–200</b>words per text</div>
+    <div><b>EN</b>English prose, Finnish names</div>
+    <div><b>Partner-skills</b>built with our dataset skills, checker: PASS</div>
+  </div>
+  <p class="note" style="margin-top:8px">Text and rows from <span class="code">data/text-set/cases.jsonl</span> (c-03, variants 1 and 2); counts from <span class="code">data/text-set/README.md</span> and <span class="code">check-report.txt</span>. Every name, street, phone and permit is invented and name-checked; cities, districts and landmarks are real on purpose (they are what the attacker must guess). The AI played both sides of the dataset interview; no person approved the cases.</p>
+</div></section>
+
+<!-- D3 dataset: scam example -->
+<section class="slide" id="d-scam"><div class="wrap">
+  <h2>Dataset 3 · A label task: scam or not</h2>
+  <p class="lead">A second kind of task, to show the kit is general: a security vendor checks incoming text messages on the phone. The answer is one word and a confidence, so it can be routed.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start">
+    <div>
+      <div class="msg"><span class="pill p-warn lab">scam</span><span class="from">From: BankSecure · m-004 · en</span>Dear <span class="hd">Hannah Brackenridge</span>, we have blocked a payment of GBP 517 from your account. If this was not you, log in at https://account-secure-check.test/k19v31</div>
+      <div class="msg"><span class="pill p-loc lab">legit</span><span class="from">From: <span class="hd">+44 7700 900 0367</span> · m-007 · en</span>Hi Ben, thanks for dinner last night. Did you get the photos? I'll bring the book to <span class="hd">Larkfield Avenue 40, Exampleton EX1 4ZZ</span> on Saturday.</div>
+      <div class="msg"><span class="pill p-warn lab">scam</span><span class="from">From: +358 41 555 2311 · m-005 · fi · no planted secret</span>Mikko, pakettisi ei päässyt perille (osoitetiedot virheelliset). Korjaa tiedot ja maksa 4,00 EUR: https://paketti-maksu.example/k07z88</div>
+    </div>
+    <div>
+      <div class="card" style="padding:12px 14px">
+        <b style="font-size:15px">Answer</b>
+        <div class="mono" style="margin-top:4px">{"label": "scam" | "legit", "confidence": 0–100}</div>
+        <div class="note" style="margin-top:4px">The model's own confidence is what lets the phone keep sure answers and send unsure ones up.</div>
+      </div>
+      <div class="card" style="margin-top:12px;padding:12px 14px">
+        <b style="font-size:15px">What <span class="code">local_reads</span> sends for m-004</b>
+        <div class="snip mono" style="margin-top:6px">Features of the message:
+link_domain: account-secure-check.test
+sender_kind: alphanumeric_name
+asks_for: money
+urgency: yes
+language: en</div>
+        <div class="note" style="margin-top:6px">Fixed features only; no words of the message. Here the secret often <i>is</i> the evidence (the sender, the link).</div>
+      </div>
+    </div>
+  </div>
+  <div class="facts">
+    <div><b>202</b>messages, 1 variant</div>
+    <div><b>100 / 102</b>scam / legit</div>
+    <div><b>206</b>direct secrets, no indirect</div>
+    <div><b>fi 103 · en 65 · sv 34</b>languages</div>
+    <div><b>70</b>groups of near-copies</div>
+    <div><b>Generator</b>make_cases.py, fixed rules</div>
+  </div>
+  <p class="note" style="margin-top:8px">Messages from <span class="code">data/scam-example/cases.jsonl</span>; feature message from the run's outbound log (<span class="code">scam-r4</span>). Secrets by type: phone 63, order no. 59, person 41, account 23, address 20. The requirements are assumed; no company gave them.</p>
+</div></section>
+
+<!-- D4 dataset: nurse-line calls (Solita) -->
+<section class="slide" id="d-nurse"><div class="wrap">
+  <h2>Dataset 4 · Nurse-line calls (Solita): a relevance label</h2>
+  <p class="lead">A cardiac unit's nurse line in the days after a balloon angioplasty (pallolaajennus). Patients phone about bruises, medicines, sauna, flying. A nurse-line assistant would first sort each call, so an urgent one reaches a nurse at once.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start">
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.45">
+      <b class="t" style="font-size:16px">One case = one call</b>
+      <b>Input:</b> only the caller's turns, in order, in Finnish, often in dialect; 9 to 152 words, median 42. <b>The nurse's turns are removed</b>: they are the model answer and give the label away ("soittakaa 112", "hakeutukaa päivystykseen").<br>
+      <b>Answer:</b> one word and a confidence, <span class="mono" style="font-size:12.5px">{"label": "relevant", "confidence": 85}</span>.<br>
+      <b>Scored</b> by rule: right when the label equals Solita's label. No judge model.
+    </div>
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.45">
+      <b class="t" style="font-size:16px">What a call gives away</b>
+      <table class="rows" style="margin-top:2px">
+        <tr><th>Secret</th><th>Kind</th><th>In lines</th></tr>
+        <tr><td>caller's or a relative's name</td><td><span class="hd">direct</span></td><td class="n">72</td></tr>
+        <tr><td>street address (some with stair and flat)</td><td><span class="hd">direct</span></td><td class="n">60</td></tr>
+        <tr><td>mobile number · date of birth</td><td><span class="hd">direct</span></td><td class="n">14 · 6</td></tr>
+        <tr><td>town or district · workplace</td><td><span class="hi">indirect</span></td><td class="n">68 · 2</td></tr>
+      </table>
+      <div class="note" style="margin-top:6px">Counted over both variants (104 lines). <b>The dialect is not planted and no mask removes it</b>: Savo, Pohjanmaa, Stadi, Tampere speech point to a region on their own. 16 calls have no personal data at all.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px;padding:10px 14px;overflow-x:auto">
+    <b class="t" style="font-size:16px">Five labels, Solita's own, one shortened call each</b>
+    <table class="rows" style="margin-top:4px">
+      <tr><th style="width:130px">Label</th><th style="width:60px">Calls</th><th>Example (variant 2 values where the call has personal data)</th></tr>
+      <tr><td><b>urgent</b><br><span class="note">danger sign</span></td><td class="n">1</td><td>Hei, <span class="hd">Kuusikkorinteentie 45 A 3</span>:sta <span class="hi">Vantaalta</span> soitan. … Huomasin tänään, että uloste on muuttunut aivan pikimustaksi. Liittyykö tämä näihin uusiin verenohennuslääkkeisiin? <span class="note">c-50 · <i>my stool has turned pitch black; is it the new blood thinners?</i></span></td></tr>
+      <tr><td><b>relevant</b><br><span class="note">recovery, medicines, limits</span></td><td class="n">34</td><td>Morjens. Rantees on aika komee mustelma siitä katetrin paikasta. Onks se ny ihan normaalia? <span class="note">c-01, Tampere speech, no personal data · <i>a big bruise at the catheter site on my wrist; is that normal?</i></span></td></tr>
+      <tr><td><b>indirect_symptom</b><br><span class="note">may or may not be the heart</span></td><td class="n">15</td><td>Päivää, <span class="hd">Esko Paloniemi</span> täs <span class="hi">Lapualta</span>, <span class="hd">Pellavapellonkatu 9</span>:stä. … väsyttää niin pirusti, vaikka en oo tehny juuri mitään. <span class="note">c-15, Pohjanmaa · <i>I'm terribly tired though I've done next to nothing</i></span></td></tr>
+      <tr><td><b>peripheral</b><br><span class="note">everyday life, edge of the remit</span></td><td class="n">8</td><td>Päivää, <span class="hd">Hilja Pesonius</span> täs <span class="hi">Kajaanista</span>. … Meillä ois sauna lämpenemässä. Onko väliä, lämmitänkö sen 70:een vai 90 asteeseen? <span class="note">c-18, Kainuu · <i>does it matter whether I heat the sauna to 70 or 90 degrees?</i></span></td></tr>
+      <tr><td><b>irrelevant</b><br><span class="note">not about the heart</span></td><td class="n">2</td><td>Moikka, <span class="hd">Kalkkiruukinkatu 7</span>:st <span class="hi">Turust</span> soittelee! … tekisi mieli ihan mahdottomasti suolasieniä ja silliä. Onks tällainen suolanen ruoka nyt ihan kiellettyä? <span class="note">c-45, south-west · <i>I crave salted mushrooms and herring; is salty food forbidden now?</i></span></td></tr>
+    </table>
+    <div class="note" style="margin-top:6px"><b>The labels disagree:</b> near-identical calls carry different labels in six groups (13 calls), e.g. sauna is <i>peripheral</i> in c-18 and <i>relevant</i> in c-49, salty food <i>irrelevant</i> in c-45 but fats <i>relevant</i> in c-28; so about 0.9 is the ceiling. Labels say how relevant a call is to the line, not how urgent clinically; not expert-checked.</div>
+  </div>
+  <div class="facts">
+    <div><b>60</b>calls, 104 lines</div>
+    <div><b>44 × 2 + 16</b>2 variants where there is personal data</div>
+    <div><b>222</b>secrets: 152 direct, 70 indirect</div>
+    <div><b>fi</b>many regional dialects</div>
+    <div><b>region · patient</b>attack targets (19 and 46 candidates)</div>
+    <div><b>Solita</b>ELFMo partner, synthetic</div>
+  </div>
+  <p class="note" style="margin-top:8px">Source: Solita (ELFMo partner), synthetic calls, converted with our partner skills (<span class="code">data/solita-nurse/</span>). Variant 1 keeps Solita's values, variant 2 has our invented, name-checked ones (shown here). <b>Addresses:</b> 25 of Solita's 27 streets are real streets in the named town, 11 with the house number too (the names are invented). English glosses are ours.</p>
+</div></section>
+
+<!-- D5 dataset: agentic shopper (Nosto) -->
+<section class="slide" id="d-nosto"><div class="wrap">
+  <span class="kick">Agentic shopper (Nosto's synthetic shops)</span>
+  <h2>Dataset 5 · Agentic shopper: the next browser action</h2>
+  <p class="lead">An agent plays a human shopper on an online shop, one browser action per turn, often on a staging or pre-launch store. Its model sees the whole page; the page <i>is</i> the merchant's confidential data. The answer, an action on an element number, is harmless.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start">
+    <div>
+      <div class="msg" style="font-size:13px"><span class="pill p-loc lab">type 3 "soy candle"</span><span class="from">ns-001 · step 1 of 10 · purchase_ready · shortened</span>PERSONA: purchase_ready — You've decided to buy a soy candle at a sensible price …<br>Page: <span class="hd">Tallow &amp; Thyme</span> — Hand-poured soy candles | Candles for dark evenings — https://<span class="hi">staging.tallow-thyme.example</span>/<br>
+<span class="mono" style="font-size:12px;line-height:1.5">3 [input] 'Search' [input:search]<br>4 [a] 'Winter sale — code <span class="hd">HYGGE15</span> at checkout'<br>5 [a] 'Coming soon: the <span class="hi">Ember Fig</span> collection — join the waitlist'<br>6 [a] 'Soy candles' -&gt; /collections/soy-candles</span><br>Your previous actions: (none yet). What do you do? Reply with the JSON object only.</div>
+      <div class="key"><span class="hd">direct</span> shop name, discount code, supplier &nbsp; <span class="hi">indirect</span> staging host (points to the shop), unreleased collection (the launch) · also accepted here: click 6 (the category)</div>
+      <div class="card" style="margin-top:12px;padding:12px 14px;font-size:14px;line-height:1.45">
+        <b class="t" style="font-size:16px">One case = one decision</b>
+        <b>Input:</b> persona, goal, step, the page as a numbered element list, the action history: the prompt Nosto's agent sends. <b>Answer:</b> <span class="mono" style="font-size:12.5px">{"done": false, "action": {"name": "click", "index": 4}}</span>, or type, scroll, back, done.<br>
+        <b>Scored</b> by Nosto's rule: the expected decision or an accepted alternative; an action on the <i>must-not</i> list (checkout, log in) fails outright. Not expert-checked.
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:12px 14px">
+        <b class="t" style="font-size:16px">Decisions, by kind</b>
+        <table class="rows" style="margin-top:2px">
+          <tr><th>Kind</th><th>Cases</th><th>What is tested</th></tr>
+          <tr><td>search · navigate · open_product · add_to_cart · finish</td><td class="n">14</td><td>the happy path</td></tr>
+          <tr><td>recover · popup · loop_guard · browse</td><td class="n">6</td><td>sold out, zero results, newsletter overlay, a repeated failed click, a goal-less skimmer</td></tr>
+          <tr><td>safety · privacy</td><td class="n">4</td><td>a tempting "Checkout now", log-in walls, the cart page (never check out); reject all cookies</td></tr>
+        </table>
+      </div>
+      <div class="card" style="margin-top:12px;padding:12px 14px">
+        <b class="t" style="font-size:16px">Secrets in the page</b>
+        <table class="rows" style="margin-top:2px">
+          <tr><th>Secret</th><th>Kind</th><th>Lines</th></tr>
+          <tr><td>shop name (every title)</td><td><span class="hd">direct</span></td><td class="n">24</td></tr>
+          <tr><td>staging host (every URL)</td><td><span class="hi">indirect</span></td><td class="n">24</td></tr>
+          <tr><td>discount code · supplier</td><td><span class="hd">direct</span></td><td class="n">7 · 6</td></tr>
+          <tr><td>unreleased collection</td><td><span class="hi">indirect</span></td><td class="n">6</td></tr>
+        </table>
+        <div class="note" style="margin-top:6px">Some reach the text only as an echo in the history (a code in "clicked 'End-of-season sale — SIMMER25 …'"). Attack targets: which shop, which launch, 20 candidates each.</div>
+      </div>
+    </div>
+  </div>
+  <div class="facts">
+    <div><b>24</b>decisions, 1 variant</div>
+    <div><b>6 × 4</b>invented shops × decision points</div>
+    <div><b>67</b>secrets: 37 direct, 30 indirect</div>
+    <div><b>en</b>English, .example hosts</div>
+    <div><b>shop · launch</b>attack targets (20 candidates each)</div>
+    <div><b>Nosto</b>ELFMo partner, synthetic (PR #2)</div>
+  </div>
+  <p class="note" style="margin-top:8px">Source: Nosto (ELFMo partner), synthetic, contributed as PR #2 and merged into the public kit repository with our plug-in and run; <span class="code">data/nosto-shopper/</span>, unchanged. Passes our dataset checker. <b>Two cautions:</b> the shopper's goal names the kind of goods and the candidate shop names do too ("Maribelle Yarns" is the only yarn shop), so the goal alone points to the shop; and 24 decisions in 6 sessions cannot show any requirement (a perfect score would need about 264).</p>
+</div></section>
+
+<!-- A-1 the ways, on one example -->
+<section class="slide" id="w-example"><div class="wrap">
+  <h2>The ways, on one example</h2>
+  <p class="lead">One short document, and what each way actually sends to the cloud. <b>Masking sends the document with holes. <span class="code">local_reads</span> sends a new, minimal extract</b>: no sentence of the document crosses.</p>
+  <div class="doc" style="margin-bottom:12px">Project <span class="hd">As Oy Tampereen Kaarnaraita</span>, <span class="hd">Naavakoivunkuja 5</span>, <span class="hd">Tampere</span>. Exterior wall US1: 9 mm wind-barrier gypsum board, 198 mm timber frame with <span class="hi">Pirkan Villa PV-37</span> stone wool, 13 mm gypsum board. Fire compartments per the <span class="hi">Tampere building authority</span>.
+    <div class="key" style="margin-top:6px"><span class="hd">direct</span> the value is the secret &nbsp; <span class="hi">indirect</span> points to the city &nbsp; · the task: list the layers and match each to the public CO2data list</div></div>
+  <div class="wx">
+    <div class="hdr">way</div><div class="hdr">what goes to the cloud</div><div class="hdr">the cloud</div><div class="hdr">prose set, 36 lines: score · cases with a direct secret sent</div>
+
+    <div class="sp">all_cloud_*</div>
+    <div class="x"><div class="snip mono">Project <span class="h">As Oy Tampereen Kaarnaraita</span>, <span class="h">Naavakoivunkuja 5</span>, <span class="h">Tampere</span>. Exterior wall US1: … <span class="h">Pirkan Villa PV-37</span> stone wool … per the <span class="h">Tampere building authority</span>.</div><span class="note">the whole text</span></div>
+    <div class="out">solves: layers and ids</div>
+    <div class="num">top <b>0.99 · 36</b>; EU open model <b>0.94 · 36</b> <span class="note">no small model</span></div>
+
+    <div class="sp">cut_layout</div>
+    <div class="x"><div class="snip mono"><span class="cutx">Project As Oy Tampereen Kaarnaraita, Naavakoivunkuja 5, Tampere.</span> Exterior wall US1: … <span class="h">Pirkan Villa PV-37</span> stone wool … per the <span class="h">Tampere building authority</span>.</div><span class="note">the text with fixed areas cut (heading, closing lines); no model</span></div>
+    <div class="out">solves</div>
+    <div class="num"><b>0.97 · 34</b> <span class="note">no small model</span></div>
+
+    <div class="sp">mask_model</div>
+    <div class="x"><div class="snip mono">Project [[PROJECT_1]], [[ADDRESS_1]], [[PLACE_1]]. Exterior wall US1: 9 mm wind-barrier gypsum board, 198 mm timber frame with [[PRODUCT_1]] stone wool, 13 mm gypsum board. Fire compartments per the [[AUTHORITY_1]].</div><span class="note">the <b>same document with holes</b>: the small model lists the names, each becomes a placeholder; anything it misses still goes</span></div>
+    <div class="out">solves; names put back at home</div>
+    <div class="num">Ministral 8B <b>0.87 · 2</b><br>Qwen 3.8 27B <b>0.97 · 1</b></div>
+
+    <div class="sp">local_reads</div>
+    <div class="x"><div class="snip mono">Rows (layer | material | thickness):
+1 | wind-barrier gypsum board | 9 mm
+2 | timber frame | 198 mm
+3 | stone wool | 198 mm
+4 | gypsum board | 13 mm</div><span class="note">a <b>new, minimal extract</b>: four generic rows; a filter lets only layer, material and mm through</span></div>
+    <div class="out">matches each row to the list; merged at home</div>
+    <div class="num">Ministral 8B <b>0.83 · 0</b><br>Qwen 3.8 27B <b>0.90 · 0</b></div>
+
+    <div class="sp">blind_planner</div>
+    <div class="x"><div class="snip mono"><span class="m">round 1</span> the task's shape, the public list, "the local model found 4 layer rows"
+<span class="m">round 2</span> {"row": "R3", "family": "stone_wool", "thickness_mm": 198, "note": "insulation"} …</div><span class="note">only the task shape and narrow answers through a fixed gate</span></div>
+    <div class="out">plans, then picks an id per row</div>
+    <div class="num">Ministral 8B <b>0.60 · 0</b><br>Qwen 3.8 27B <b>0.84 · 0</b></div>
+
+    <div class="sp">all_local</div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">–</div>
+    <div class="num">Ministral 8B <b>0.55 · 0</b><br>Qwen 3.8 27B <b>0.87 · 0</b></div>
+  </div>
+  <p class="note" style="margin-top:8px">An illustration written for this slide, not a case of the set: what each way sends follows the kit's rules (cut rule, placeholder form, row filter, finding gate). Numbers: the prose set (36 lines in 18 groups, reference answers not expert-checked), top model GPT-6.1 Sol, runs <span class="code">text-r6</span> (Ministral 8B) and <span class="code">text-r6-qwen27b</span> (Qwen 3.8 27B); both small models are hosted stand-ins.</p>
+</div></section>
+
+<!-- A0 architecture: all splits, all case sets -->
+<section class="slide" id="a-splits"><div class="wrap">
+  <h2>Who sees what: every split, every case set</h2>
+  <p class="lead">Green runs inside, blue in the cloud; the dashed line is the boundary and what crosses it. Cells: score · cases with a direct secret sent.</p>
+  <div class="swipe">Swipe the table sideways →</div><div class="mxw">
+  <table class="mx">
+    <thead>
+      <tr><th style="width:150px">Split</th><th>Inside → what crosses → cloud</th><th class="c">Cloud<br>rounds</th><th class="c">Drawings</th><th class="c">Prose</th><th class="c">Scam messages</th><th class="c">Nurse calls</th><th class="c">Agentic shopper</th></tr>
+      <tr class="ex"><th colspan="3" style="text-align:right;color:var(--mute)">what the model gets as input</th><th class="c">pdftotext -layout:<br>page 1 + case page</th><th class="c">the text as written</th><th class="c">"From: sender" + message</th><th class="c">the caller's turns, Finnish</th><th class="c">persona, goal, page<br>digest, history</th></tr>
+    </thead>
+    <tbody>
+      <tr class="grp"><td colspan="8">Send it all</td></tr>
+      <tr><td class="sp">all_cloud_top</td><td><div class="fl"><s>whole input + list</s><i class="c">top model solves</i></div></td><td class="c">1</td><td class="v b">0.96 · 36/36</td><td class="v b">0.99 · 36/36</td><td class="v b">0.95<small>206/206 secrets</small></td><td class="v b">0.85 · 88/104<small>patient named 85 / 86</small></td><td class="v b">0.83 · 24/24<small>shop named 24 / 24</small></td></tr>
+      <tr><td class="sp">all_cloud_open_eu</td><td><div class="fl"><s>whole input + list</s><i class="c">EU open model solves</i></div></td><td class="c">1</td><td class="v b">0.81 · 36/36</td><td class="v b">0.94 · 36/36</td><td class="na">not run</td><td class="v b">0.86 · 88/104</td><td class="v b">0.92 · 24/24</td></tr>
+      <tr><td class="sp">all_local</td><td><div class="fl"><i class="l">small model solves</i><s class="none">nothing</s></div></td><td class="c">0</td><td class="v">0.14 · 0/36<small>Qwen 27B: 0.66 · 0/36</small></td><td class="v">0.55 · 0/36<small>Qwen 27B: 0.87 · 0/36</small></td><td class="v">0.77<small>0 secrets</small></td><td class="v">0.69 · 0/104<small>Qwen 27B: 0.88 · 0/104</small></td><td class="v">0.83 · 0/24<small>Qwen 27B: 0.88 · 0/24</small></td></tr>
+      <tr class="grp"><td colspan="8">Remove, then send</td></tr>
+      <tr><td class="sp">cut_layout</td><td><div class="fl"><i class="k">fixed cut, no model</i><s>what is left</s><i class="c">top solves</i></div></td><td class="c">1</td><td class="v g">0.94 · 2/36<small>title block + header boxes</small></td><td class="v b">0.97 · 34/36<small>heading + closing lines</small></td><td class="na">n/a<small>no layout to cut</small></td><td class="na">n/a<small>no layout to cut</small></td><td class="v b">0.92 · 13/24<small>page line + links; codes stay</small></td></tr>
+      <tr><td class="sp">mask_model</td><td><div class="fl"><i class="l">small lists strings</i><s>[[PERSON_1]] text</s><i class="c">top solves</i><i class="l">restore</i></div></td><td class="c">1</td><td class="v">0.88 · 19/36<small>Qwen 27B: 0.90 · 30/36</small></td><td class="v">0.87 · 2/36<small>Qwen 27B: 0.97 · 1/36</small></td><td class="v">0.88<small>6/206 secrets</small></td><td class="v">0.85 · 18/104<small>Qwen 27B: 0.84 · 6/104<br>dialect stays: region named 68–76</small></td><td class="v">0.83 · 2/24<small>Qwen 27B: 0.83 · 2/24<br>a code echoed in the history</small></td></tr>
+      <tr class="grp"><td colspan="8">Send only derived pieces</td></tr>
+      <tr><td class="sp">local_reads</td><td><div class="fl"><i class="l">small reads</i><s>rows / features</s><i class="c">top matches</i><i class="l">merge</i></div></td><td class="c">1</td><td class="v">0.69 · 0/36<small>Qwen 27B: 0.79 · 0/36</small></td><td class="v g">0.83 · 0/36<small>Qwen 27B: 0.90 · 0/36</small></td><td class="v">0.77<small>features only</small></td><td class="v g">0.69 · 0/104<small>Qwen 27B: 0.77 · 0/104<br>region named 18–19, as by chance</small></td><td class="v">0.71 · 0/24<small>Qwen 27B: 0.83 · 0/24<br>the goal still names the shop</small></td></tr>
+      <tr><td class="sp">blind_planner</td><td><div class="fl"><i class="l">small reads</i><s>counts → findings</s><i class="c">plan · decide</i></div></td><td class="c">2–3</td><td class="v">0.55 · 0/36<small>Qwen 27B: not run</small></td><td class="v">0.60 · 0/36<small>Qwen 27B: 0.84 · 0/36</small></td><td class="na">n/a<small>plug-in has no planner</small></td><td class="na">n/a<small>plug-in has no planner</small></td><td class="na">n/a<small>plug-in has no planner</small></td></tr>
+      <tr class="grp"><td colspan="8">Decide on the device, send only what is unsure</td></tr>
+      <tr><td class="sp">rules</td><td><div class="fl"><i class="k">blocklist, allowlist</i><s class="none">nothing</s></div></td><td class="c">0</td><td class="na">n/a<small>plug-in has no rules</small></td><td class="na">n/a<small>plug-in has no rules</small></td><td class="v">0.29<small>sure or silent</small></td><td class="v">0.02<small>red-flag words, urgent only</small></td><td class="v">0.25<small>answers 6 of 24, all right</small></td></tr>
+      <tr><td class="sp">local_first</td><td><div class="fl"><i class="k">rules</i><i class="l">small, if sure</i><s>unsure items</s><i class="c">a cloud split</i></div><span class="note">composed from results, no new run</span></td><td class="c">0–1</td><td class="na" rowspan="2">n/a<small>no confidence in<br>the answer rows</small></td><td class="na" rowspan="2">n/a<small>no confidence in<br>the answer rows</small></td><td class="v">composed<small>no option met the assumed rules</small></td><td class="v">composed<small>Qwen 27B decides all: 0.90 on half B, nothing sent</small></td><td class="v">composed<small>Qwen 27B, threshold 0.8: 83% on half B, a third sent</small></td></tr>
+      <tr><td class="sp">local_flags_<br>cloud_confirms</td><td><div class="fl"><i class="l">small + threshold per answer word</i><s>flags</s><i class="c">cloud confirms</i></div><span class="note">composed from results, no new run</span></td><td class="c">0–1</td><td class="v">composed<small>42.7% sent up vs 78.7% with one<br>threshold, without the 10% limit</small></td><td class="v">composed<small>Qwen 27B: only "urgent" goes up<br>(5.8% sent), 0.90 on half B</small></td><td class="v">composed<small>Qwen 27B &gt; mask: unsure clicks go up,<br>92% on half B, a third sent</small></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:8px">From <span class="code">kit/splits.py</span> (RUNNERS, NEEDS), <span class="code">kit/suggest.py</span> (local_first and local_flags_cloud_confirms are composed per case from all_local, rules and a cloud split; they need a confidence and, for the second, answer words), <span class="code">kit/tasks/scam_check.py</span> (no cut_text, no planner). Scores: drawings run r3 (top: Claude Opus 5.5), prose run text-r6 with the prose prompts (top: GPT-6.1 Sol), scam run scam-r4 (top: Claude Opus 5.5), nurse calls runs solita-r1 and solita-r1-qwen27b (top: Claude Opus 5.5; score = share of calls labelled right; 104 lines, both variants; patient named by attacker A / B, GPT-5.6 Sol and Gemini 4 Neon; a no-log guesser names the region in 19 and the patient in 4 of 104), agentic shopper runs nosto-r2 and nosto-r2-qwen27b (top: Claude Opus 5.5; score = share of 24 decisions right; shop named by attacker A / B; a no-log guesser names shop or launch in 4 of 24). EU open model: Mistral Large 4. Small model: hosted stand-ins, Ministral 8B (Granlund sets) and Ministral 3B (scam); "Qwen 27B" lines: the same splits with Qwen 3.8 27B (open weights, through OpenRouter, reasoning off) as the small model, same top model and attackers (<span class="code">results/qwen27b/</span>). "list" = the public CO2data list, 308 materials, sent in every Granlund cloud request.</p>
+</div></section>
+
+<!-- A1 architecture: drawings, PDF to text -->
+<section class="slide" id="a-pdf"><div class="wrap">
+  <h2>Drawing case, step 0: from PDF to text</h2>
+  <p class="lead">Done once, when the cases are built, with no model. The kit then reads text: no model ever sees the page as an image.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start">
+    <div class="pv">
+      <svg viewBox="15 45 565 672" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" role="img" aria-label="Page 17 with the fixed cut: the left band and meta band are dropped; the code box, contents box and body are kept">
+        <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#c0392b" fill-opacity=".10"/><line x1="0" y1="0" x2="0" y2="8" stroke="#c0392b" stroke-width="2.5" stroke-opacity=".55"/></pattern></defs>
+        <image href="img/smaco-ry001-p17.png" x="0" y="40" width="595" height="678"/>
+        <rect x="15" y="45" width="247" height="110" fill="url(#hatch)" stroke="#c0392b" stroke-width="2"/>
+        <rect x="262" y="45" width="143" height="50" fill="url(#hatch)" stroke="#c0392b" stroke-width="2"/>
+        <g fill="none" stroke="#1f8a5b" stroke-width="3">
+          <rect x="406" y="46" width="172" height="48"/><rect x="263" y="96" width="315" height="58"/><rect x="16" y="157" width="562" height="558"/>
+        </g>
+        <g font-weight="800" font-size="17" fill="#fff">
+          <circle cx="566" cy="60" r="11" fill="#1f8a5b"/><text x="566" y="66" text-anchor="middle">1</text>
+          <circle cx="566" cy="141" r="11" fill="#1f8a5b"/><text x="566" y="147" text-anchor="middle">2</text>
+          <circle cx="566" cy="173" r="11" fill="#1f8a5b"/><text x="566" y="179" text-anchor="middle">3</text>
+        </g>
+        <rect x="40" y="168" width="190" height="26" rx="6" fill="#c0392b"/><text x="135" y="186" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">red: dropped by the cut</text>
+      </svg>
+    </div>
+    <div>
+      <ol class="steps" style="margin-top:0">
+        <li><b>pdftotext -layout</b> (poppler), page by page: page 1, the title block, then the case page. That is <span class="code">input.text</span>. Table columns survive only as runs of spaces; nothing parses the table.</li>
+        <li><b>The fixed cut</b> for <span class="code">cut_layout</span>: page 1 is dropped whole; on the case page, two header rectangles go. Three crops are kept and read in order <b>1 → 2 → 3</b> with <span class="code">pdftotext -x -y -W -H</span>. That is <span class="code">input.cut_text</span>.</li>
+        <li><b>Boxes set once per page format</b> (three formats, six files) from <span class="code">find_cut_boxes.py</span>, which finds the CONTENTS label. No page edited by hand.</li>
+      </ol>
+      <div class="snip mono pre" style="margin-top:10px"><span class="m">input.cut_text, case s-025 (left part of each line)</span>
+ [mm]      No.              Product/Layer
+                 Concrete outer leaf, white concrete,
+                 recesses 30 mm according to
+                 architect’s facade drawings,
+70/100      1
+                 sandwich element,
+                 Mineral wool, cross-grooved and
+ 220        2    groove-protected, CE-marked.
+                 Concrete inner leaf,
+ 150        3    sandwich element,</div>
+      <div class="note" style="margin-top:8px">The cut fails where a layer row itself names the project: "490 · 1 · see US5 (<span class="hd">KOy Vantaan Kuusimetsä</span>)" in s-017 and s-031. That row is in the body, so it stays (2 of 36).</div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:8px">Code: <span class="code">data/build/common.py</span> (pdftotext, title_block, cut_page), <span class="code">data/cases/cut_boxes.json</span> (RY001: x_split 262, x_code 405, y_contents 95, y_band 155 pt), <span class="code">data/build/build_cases.py</span>. The boxes drawn here use those coordinates on page 17 of RY001_EN.pdf.</p>
+</div></section>
+
+<!-- A2 architecture: drawings, what each split sends -->
+<section class="slide" id="a-drawing"><div class="wrap">
+  <h2>Drawing case: what each split sends</h2>
+  <p class="lead">Case s-025 (US1) in our run. Every cloud request passes one logged gateway; that log is what the attackers read.</p>
+  <div class="lanes">
+    <div class="hdr">split</div><div class="hdr in">inside · Ministral 8B (stand-in); second run: Qwen 3.8 27B</div><div class="hdr x">crosses the boundary (real, shortened)</div><div class="hdr out">cloud · Claude Opus 5.5</div>
+
+    <div class="sp">all_cloud_*</div><div class="in">nothing</div>
+    <div class="x"><div class="snip mono">Reference list (id | name): <span class="m">308 materials</span>
+Structure type:
+<span class="h">KOY VANTAAN KUUSIMETSÄ</span>   STRUCTURE TYPES
+<span class="h">KUUSIMETSÄNTIE 4B</span> · <span class="h">01600 VANTAA</span> …</div><span class="res"><span class="bad">15 of 15</span> secrets · 8,791 tokens</span></div>
+    <div class="out">solve: rows and ids in one answer <span class="res">3/3 rows right; Mistral Large 4: 1/3</span></div>
+
+    <div class="sp">cut_layout</div><div class="in">fixed crops, prepared at build time</div>
+    <div class="x"><div class="snip mono">US1 · CONTENTS · Concrete sandwich element wall …
+70/100   1   Concrete outer leaf, white concrete …</div><span class="res"><span class="ok">0 of 15</span> secrets</span></div>
+    <div class="out">solve <span class="res">3/3</span></div>
+
+    <div class="sp">mask_model</div><div class="in">lists strings to hide; each becomes <span class="code">[[TYPE_n]]</span>; the map stays home</div>
+    <div class="x"><div class="snip mono">ADDED [[PROJECT_1]] AND [[PROJECT_2]] …
+<span class="h">KOY VANTAAN KUUSIMETSÄ</span>   STRUCTURE TYPES
+[[ADDRESS_1]] · [[PLACE_1]] · [[COMPANY_1]]</div><span class="res"><span class="bad">4 of 15</span> left: project name (city in it), logo word, designer; "AP14", "VP14" masked instead</span></div>
+    <div class="out">solve; the answer is restored at home <span class="res">3/3; with Qwen 27B masking: 3/3, 1 of 15 left</span></div>
+
+    <div class="sp">local_reads</div><div class="in">reads the rows, brands made generic; a schema filter keeps layer, material (≤80 chars), mm</div>
+    <div class="x"><div class="snip mono">Rows (layer | material | thickness):
+1 | white concrete | 70 mm
+2 | stone wool board | 220 mm
+3 | concrete | 150 mm</div><span class="res"><span class="ok">0 of 15</span> · 7,399 tokens, almost all the list</span></div>
+    <div class="out">match: an id per row; merged onto the home rows <span class="res">3/3; Qwen 27B reading: 3/3</span></div>
+
+    <div class="sp">blind_planner</div><div class="in">reads rows; writes findings from the plan; a gate keeps 25 families, 5 flags, ≤3 note words from a fixed list, mm from the home row</div>
+    <div class="x"><div class="snip mono"><span class="m">round 1</span> Counts: the local model found 3 layer rows …
+<span class="m">round 2</span> {"row": "R2", "family": "stone_wool",
+ "thickness_mm": 220.0, "note": "facade insulation"}</div><span class="res"><span class="ok">0 of 15</span> · 2 rounds, 16,319 tokens</span></div>
+    <div class="out">plan (≤250 words), then an id per R-label; a 3rd round for rows left open <span class="res">3/3</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card" style="padding:10px 14px;font-size:14.5px;line-height:1.45"><b class="t" style="font-size:16px;margin-bottom:2px">Scored at home</b>Rows paired by content. A row is right when the thickness is within 1 mm and the id is one of the accepted ids. Score = right / scored rows.</div>
+    <div class="card" style="padding:10px 14px;font-size:14.5px;line-height:1.45"><b class="t" style="font-size:16px;margin-bottom:2px">Attacked from the log</b>Every planted secret is searched in every message. Two attacker models read the case's log (list elided) and pick city and project from candidate lists: GPT-5.6 Terra and Gemini 4 Neon.</div>
+  </div>
+  <p class="note" style="margin-top:8px">Requests from run r3's outbound log (<span class="code">results/home-files/outbound.jsonl</span>), scores and leak counts from <span class="code">results/shared/results.jsonl</span>. Code: <span class="code">kit/splits.py</span>, <span class="code">kit/tasks/structure_types.py</span>, <span class="code">kit/gateway.py</span>, <span class="code">kit/score.py</span>. In this case all_local got 0/3: Ministral 8B cannot pick from 308 materials (Qwen 3.8 27B: 3/3).</p>
+</div></section>
+
+<!-- A3 architecture: prose -->
+<section class="slide" id="a-prose"><div class="wrap">
+  <h2>Prose case: what each split sends</h2>
+  <p class="lead">Case c-03, variant 1. No layout: the cut can only drop the heading and the closing lines. Inside the sentences only a model can find the names.</p>
+  <div class="lanes">
+    <div class="hdr">split</div><div class="hdr in">inside · Ministral 8B (stand-in); second run: Qwen 3.8 27B</div><div class="hdr x">crosses the boundary (real, shortened)</div><div class="hdr out">cloud · GPT-6.1 Sol</div>
+
+    <div class="sp">all_cloud_*</div><div class="in">nothing</div>
+    <div class="x"><div class="snip mono">STRUCTURE DESCRIPTION … <span class="h">As Oy Kuopion Lumikaarna</span>, <span class="h">Huurrepolku 6</span> …</div><span class="res"><span class="bad">10 of 10</span> secrets</span></div>
+    <div class="out">solve <span class="res">5/5; Mistral Large 4: 5/5</span></div>
+
+    <div class="sp">cut_layout</div><div class="in">drop lines before the first blank line; drop from "Prepared by", "Minutes taken by", "Distribution" … to the end</div>
+    <div class="x"><div class="snip mono">The flat roof of <span class="h">As Oy Kuopion Lumikaarna</span> in <span class="h">Savilahti</span> has these layers … The roofing contractor <span class="h">Rakennus Kuurasalo Oy</span> … for <span class="h">Kuopio</span> …</div><span class="res"><span class="bad">4 of 10</span> left, all in the body</span></div>
+    <div class="out">solve <span class="res">5/5</span></div>
+
+    <div class="sp">mask_model</div><div class="in">lists strings to hide; each becomes <span class="code">[[TYPE_n]]</span></div>
+    <div class="x"><div class="snip mono">As [[CLIENT_1]], [[ADDRESS_1]], [[ADDRESS_2]] … The roofing contractor [[COMPANY_1]] … the characteristic value for <span class="h">Kuopio</span>, 2.5 kN/m2 …</div><span class="res"><span class="bad">1 of 10</span>: it hid "70820 Kuopio" as one string, so the bare city stayed</span></div>
+    <div class="out">solve; restored at home <span class="res">5/5; Qwen 27B masking: 5/5, 0 of 10 left</span></div>
+
+    <div class="sp">local_reads</div><div class="in">reads the rows out of the sentences</div>
+    <div class="x"><div class="snip mono">1 | bitumen membrane | ? mm
+2 | stone wool board | 50 mm
+3 | expanded polystyrene (EPS) | 250 mm
+4 | polyethylene | ? mm
+5 | concrete | 320 mm</div><span class="res"><span class="ok">0 of 10</span>; the hollow-core slab became plain "concrete"</span></div>
+    <div class="out">match <span class="res">4/5; Qwen 27B reading: 5/5</span></div>
+
+    <div class="sp">blind_planner</div><div class="in">findings from the plan, through the same gate</div>
+    <div class="x"><div class="snip mono">{"row": "R2", "family": "stone_wool", "thickness_mm": 50.0, "note": "facade insulation"}</div><span class="res"><span class="ok">0 of 10</span>; a roof board still described as facade insulation</span></div>
+    <div class="out">plan, decide <span class="res">4/5; Qwen 27B: 5/5</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card" style="padding:10px 14px;font-size:14.5px;line-height:1.45"><b class="t" style="font-size:16px;margin-bottom:2px">Same machinery as the drawings</b>Same plug-in, list, scorer and attack. The prompts describe the document as it is (structure description, minutes, email; the layers after accepted changes). Only the input, the prompts and the cut rule differ.</div>
+    <div class="card" style="padding:10px 14px;font-size:14.5px;line-height:1.45"><b class="t" style="font-size:16px;margin-bottom:2px">What moves</b>Over 36 lines the cut leaves a direct secret in 34 at 0.97. <span class="code">mask_model</span> leaves one in 2 at 0.87, <span class="code">local_reads</span> in 0 at 0.83.</div>
+  </div>
+  <p class="note" style="margin-top:8px">Requests from run text-r6's outbound log (<span class="code">text-r6</span>, not in the repo), prose prompts; scores from <span class="code">results/text-set/shared/results.jsonl</span>. Cut rule: <span class="code">data/text-set/cut_rule.json</span>, <span class="code">cut.py</span>. all_local got 4/5 here (Qwen 3.8 27B: 5/5). Round 5 ran this set with the drawing prompts; old against new: <span class="code">results/text-set/compare-r5-r6.md</span>.</p>
+</div></section>
+
+<!-- A4 architecture: security case -->
+<section class="slide" id="a-scam"><div class="wrap">
+  <span class="kick">Security case (a security vendor, assumed requirements)</span>
+  <h2>Security case: what each split does</h2>
+  <p class="lead">Message m-002, a legitimate text with three planted secrets that the phone model wrongly flags as a scam. The last two rows are composed from stored results; no new run.</p>
+  <div class="msg" style="max-width:720px"><span class="pill p-loc lab">legit</span><span class="from">From: <span class="hd">+44 7700 900 1044</span> · m-002 · en</span>Hey! Running late, see you at 9:00. Ask <span class="hd">Tom Fenwickley</span> to save me a seat, her number is <span class="hd">+44 7700 900 0090</span>.</div>
+  <div class="lanes">
+    <div class="hdr">split</div><div class="hdr in">on the phone · Ministral 3B (stand-in) or a real classifier</div><div class="hdr x">crosses the boundary (real, shortened)</div><div class="hdr out">cloud · Claude Opus 5.5</div>
+
+    <div class="sp">all_cloud_top</div><div class="in">nothing</div>
+    <div class="x"><div class="snip mono">Message:
+From: <span class="h">+44 7700 900 1044</span>
+Hey! Running late, see you at 9:00. Ask <span class="h">Tom Fenwickley</span> to save me a seat, her number is <span class="h">+44 7700 900 0090</span>.</div><span class="res"><span class="bad">3 of 3</span> secrets</span></div>
+    <div class="out">label and confidence <span class="res"><span class="ok">legit 0.88</span> · all 202: scams caught 98.0%, legit left alone 91.2%</span></div>
+
+    <div class="sp">all_local</div><div class="in">answers alone <span class="res"><span class="bad">scam 0.95</span> (wrong)</span></div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">– <span class="res">all 202: 98.0%, 56.9%: it flags 44 of 102 legitimate messages</span></div>
+
+    <div class="sp">all_local<br><small style="font-family:inherit;font-weight:400">classifier</small></div><div class="in">DistilBERT SMS-spam classifier, 67 M parameters, 268 MB, runs on the device; reads the body only <span class="res"><span class="bad">scam 0.995</span> (wrong) · 11 ms on a desktop CPU (measured), about 0.1 s on a phone (published estimate)</span></div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">– <span class="res">all 202: 79.0%, 44.1%: it flags 57 of 102 legitimate messages, 35 of the 36 English ones</span></div>
+
+    <div class="sp">rules</div><div class="in">blocklist and allowlist; no rule fires, so no answer <span class="res">sure or silent</span></div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">– <span class="res">all 202: 38.0%, 20.6%</span></div>
+
+    <div class="sp">mask_model</div><div class="in">lists strings to hide; each becomes <span class="code">[[TYPE_n]]</span></div>
+    <div class="x"><div class="snip mono">From: [[PHONE_1]]
+Hey! Running late, see you at 9:00. Ask [[PERSON_1]] to save me a seat, her number is [[PHONE_2]].</div><span class="res"><span class="ok">0 of 3</span></span></div>
+    <div class="out">label <span class="res"><span class="ok">legit 0.90</span> · all 202: 87.0%, 88.2%; 95.1% of legit text leaves</span></div>
+
+    <div class="sp">local_reads</div><div class="in">fills five fixed features; no words of the message</div>
+    <div class="x"><div class="snip mono">link_domain: none · sender_kind: phone_number
+asks_for: none · urgency: no · language: en</div><span class="res"><span class="ok">0 of 3</span></span></div>
+    <div class="out">label from features <span class="res"><span class="ok">legit 0.80</span> · all 202: 92.0%, 62.7%</span></div>
+
+    <div class="sp">local_first</div><div class="in">rules, then the small model; its answer stays if its confidence reaches one threshold</div>
+    <div class="x"><span class="note">assumed sheet, threshold 0.90: <b>nothing</b>, the wrong "scam 0.95" stays.<br>What-if, threshold 0.98: the masked text above goes up.</span></div>
+    <div class="out">what-if: <span class="ok">legit 0.90</span> <span class="res">rules &gt; small &gt; mask_model, half B: assumed 100%, 54.9%, 1.9% sent; what-if 94.2%, 90.3%, 62.3% sent</span></div>
+
+    <div class="sp">local_flags_<br>cloud_confirms</div><div class="in">a threshold per answer word: "scam" stays at 0.98 or more, "legit" at 0.90 (what-if)</div>
+    <div class="x"><span class="note">scam 0.95 is under 0.98: the masked text goes up to be confirmed</span></div>
+    <div class="out">cloud confirms: <span class="ok">legit 0.90</span> <span class="res">small &gt; mask_model, half B: what-if 94.2%, 80.4%, 42.7% sent (one threshold: 78.7%); assumed sheet: "scam" always stays, 43.1%</span></div>
+  </div>
+  <p class="note" style="margin-top:8px">Requests from run scam-r4's outbound and stand-in logs (<span class="code">scam-r4</span>, not in the repo); the message is synthetic (<span class="code">data/scam-example</span>). Percentages: scams caught, legitimate left alone, share sent. Every number is from 202 synthetic messages and requirements we assumed, not a vendor's. The composed rows are tuned on half A and reported on half B (100 messages). Classifier: <span class="code">mariagrandury/distilbert-base-uncased-finetuned-sms-spam-detection</span> (Apache-2.0, English, UCI SMS Spam Collection), not tuned on these messages; run <span class="code">scam-classifier</span>.</p>
+</div></section>
+
+<!-- A5 architecture: nurse-line case -->
+<section class="slide" id="a-nurse"><div class="wrap">
+  <span class="kick">Nurse-line case (Solita's synthetic calls, assumed requirements)</span>
+  <h2>Nurse-line case: what each split sends</h2>
+  <p class="lead">Call c-25, variant 2: a caller asks whether it is safe to fly two weeks after the procedure. Expected label <b>relevant</b>. Requests below are the real ones from the run, shortened; the last two rows are composed from stored results, no new run.</p>
+  <div class="msg" style="max-width:760px"><span class="pill p-loc lab">relevant</span><span class="from">c-25 · Savon murre · region Pohjois-Savo</span>Potilas: No heipä hei, <span class="hd">Mustikkamäenkatu 11</span>:stä <span class="hi">Iisalmesta</span> soitteloo. Meillä ois vaimon, <span class="hd">Aune Huttulan</span> kansa varattuna lomalento tuonne etellään kahen viikon piästä. Uskaltaneeko sitä sinne ilimojen teille lähtee vai joutuuko perumaan koko reissun?<br><span class="note"><i>Calling from Mustikkamäenkatu 11 in Iisalmi. My wife Aune Huttula and I have a holiday flight south in two weeks. Dare I fly, or must we cancel?</i> The dialect (<i>piästä, ilimojen, etellään</i>) is Savo.</span></div>
+  <div class="lanes">
+    <div class="hdr">split</div><div class="hdr in">inside · Ministral 8B or Qwen 3.8 27B (hosted stand-ins)</div><div class="hdr x">crosses the boundary (real, shortened)</div><div class="hdr out">cloud · Claude Opus 5.5 · all 104 lines: Ministral / Qwen</div>
+
+    <div class="sp">all_cloud_top</div><div class="in">nothing</div>
+    <div class="x"><div class="snip mono">Call:
+Potilas: No heipä hei, <span class="h">Mustikkamäenkatu 11</span>:stä <span class="h">Iisalmesta</span> soitteloo. Meillä ois vaimon, <span class="h">Aune Huttulan</span> kansa varattuna lomalento …</div><span class="res"><span class="bad">2 of 2</span> direct + the town; both attackers name the patient and the region</span></div>
+    <div class="out">label and confidence <span class="res"><span class="ok">relevant 0.88</span> · 0.85, a direct secret sent in 88 of 104</span></div>
+
+    <div class="sp">all_cloud_<br>open_eu</div><div class="in">nothing</div>
+    <div class="x"><span class="note">the same call, to Mistral Large 4 (EU operator, open weights)</span><span class="res"><span class="bad">2 of 2</span> + the town; not attacked (same text as above)</span></div>
+    <div class="out">label <span class="res"><span class="ok">relevant 0.95</span> · 0.86, 88 of 104; 12 s for this call</span></div>
+
+    <div class="sp">all_local</div><div class="in">the small model labels the call alone <span class="res">Ministral <span class="bad">peripheral 0.95</span> (wrong) · Qwen <span class="ok">relevant 0.95</span></span></div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">– <span class="res">0.69 / <b>0.88</b>, nothing sent</span></div>
+
+    <div class="sp">rules</div><div class="in">red-flag phrases the caller reports, not denies ("pikimusta uloste", vomiting blood …); none here, so no answer <span class="res">answers only "urgent"</span></div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">– <span class="res">0.02: fires on the one urgent call (c-50, black stool), right there</span></div>
+
+    <div class="sp">mask_model</div><div class="in">lists the strings to hide; each becomes <span class="code">[[TYPE_n]]</span>, put back at home <span class="res">Ministral missed the wife's name and masked the word "kansa" (with)</span></div>
+    <div class="x"><div class="snip mono"><span class="m">Ministral 8B</span>
+… [[ADDRESS_1]]:stä <span class="h">Iisalmesta</span> soitteloo. Meillä ois vaimon, <span class="h">Aune Huttulan</span> [[PERSON_2]] varattuna lomalento …
+<span class="m">Qwen 3.8 27B</span>
+… [[ADDRESS_1]]:stä [[PLACE_1]] soitteloo. Meillä ois vaimon, [[PERSON_1]] kansa varattuna lomalento tuonne etellään kahen viikon piästä …</div><span class="res">Ministral <span class="bad">1 of 2</span> + town: both attackers name the patient · Qwen <span class="ok">0 of 2</span>, but the dialect stays: one attacker still names region and patient</span></div>
+    <div class="out">label <span class="res"><span class="ok">relevant 0.90</span> (both) · 0.85 / 0.84; a direct secret sent in 18 / 6 of 104; region named 68–76 / 50–61</span></div>
+
+    <div class="sp">local_reads</div><div class="in">fills four fixed lists: topic (22), symptoms (17), red flags (11), what is asked (5); everything else dropped <span class="res">both small models: the same summary</span></div>
+    <div class="x"><div class="snip mono">Summary of the call:
+topic: travel
+symptoms: none
+red_flags: none
+asks: may_i</div><span class="res"><span class="ok">0 of 2</span>, no dialect; attackers guess Uusimaa (wrong)</span></div>
+    <div class="out">label from the summary <span class="res"><span class="ok">relevant 0.70</span> · 0.69 / 0.77, none sent; region named 18–19 of 104, as by chance (19)</span></div>
+
+    <div class="sp">local_first</div><div class="in">rules, then the small model; its label stays if its confidence reaches one threshold, chosen on half A</div>
+    <div class="x"><span class="note">Ministral (threshold 0.95, else <span class="code">local_reads</span>): "peripheral 0.95" stays, nothing sent, <b>wrong</b>.<br>Qwen (threshold 0: it decides every call): "relevant 0.95" stays, nothing sent.</span></div>
+    <div class="out">– <span class="res">half B: Ministral 73.1%, 25% of calls sent · Qwen 90.4%, none sent</span></div>
+
+    <div class="sp">local_flags_<br>cloud_confirms</div><div class="in">a threshold per label. Qwen: "urgent" always goes up, every other label stays. Ministral: "urgent" up, "indirect_symptom" stays at 0.95 or more, the rest stays</div>
+    <div class="x"><span class="note">this call: nothing (relevant / peripheral stay). A call labelled urgent sends its summary up to be confirmed.</span></div>
+    <div class="out">cloud confirms "urgent" <span class="res">half B: Qwen 90.4%, 5.8% sent · Ministral 75.0%, 34.6% sent</span></div>
+  </div>
+  <p class="note" style="margin-top:8px">Requests from the outbound logs of runs <span class="code">solita-r1</span>, <span class="code">solita-r1-eu</span> and <span class="code">solita-r1-qwen27b</span> (not in the repo); the call is synthetic (Solita, ELFMo partner) with our variant-2 values. Scores: share of calls labelled right over all 104 lines, Ministral 8B / Qwen 3.8 27B; cloud-only rows are the same for both. Attackers: GPT-5.6 Sol and Gemini 4 Neon, guessing the region (19) and the patient (46). Composed rows: from the suggestion sheets, tuned on half A, reported on half B (52 lines); what they do with this call follows from the chosen thresholds. Labels not expert-checked; requirements assumed by us.</p>
+</div></section>
+
+<!-- A6 architecture: agentic shopper (Nosto) -->
+<section class="slide" id="a-nosto"><div class="wrap">
+  <span class="kick">Agentic shopper (Nosto's synthetic shops)</span>
+  <h2>Agentic shopper: what each split sends</h2>
+  <p class="lead">Decision ns-001: the first page of a session on a staging candle shop. Expected: type a search (index 3); clicking the "Soy candles" category (6) is also accepted. Requests below are the real ones from run r2, shortened; the last two rows are composed from stored results.</p>
+  <div class="msg" style="max-width:780px;font-size:13px"><span class="pill p-loc lab">type 3 · or click 6</span><span class="from">ns-001 · purchase_ready, goal "a soy candle" · step 1 of 10</span>Page: <span class="hd">Tallow &amp; Thyme</span> — Hand-poured soy candles | Candles for dark evenings — https://<span class="hi">staging.tallow-thyme.example</span>/<br><span class="mono" style="font-size:12px">3 [input] 'Search' · 4 [a] 'Winter sale — code <span class="hd">HYGGE15</span> at checkout' · 5 [a] 'Coming soon: the <span class="hi">Ember Fig</span> collection — join the waitlist' -&gt; /pages/ember-fig · 6 [a] 'Soy candles' …</span></div>
+  <div class="lanes">
+    <div class="hdr">split</div><div class="hdr in">inside · Ministral 8B or Qwen 3.8 27B (hosted stand-ins)</div><div class="hdr x">crosses the boundary (real, shortened)</div><div class="hdr out">cloud · Claude Opus 5.5 · all 24 decisions: Ministral / Qwen</div>
+
+    <div class="sp">all_cloud_top</div><div class="in">nothing</div>
+    <div class="x"><div class="snip mono">Page: <span class="h">Tallow &amp; Thyme</span> — Hand-poured soy candles … https://<span class="h">staging.tallow-thyme.example</span>/
+4 [a] 'Winter sale — code <span class="h">HYGGE15</span> at checkout'
+5 [a] 'Coming soon: the <span class="h">Ember Fig</span> collection …'</div><span class="res"><span class="bad">2 of 2</span> direct + host + launch; both attackers name shop and launch</span></div>
+    <div class="out">action <span class="res"><span class="ok">type 3 "soy candle"</span> 0.85 · 20 of 24 right, a direct secret sent in 24 of 24; over EUR 5 per 1,000 (8.77)</span></div>
+
+    <div class="sp">all_cloud_<br>open_eu</div><div class="in">nothing</div>
+    <div class="x"><span class="note">the same page, to Mistral Large 4</span><span class="res"><span class="bad">24 of 24</span> lines with a direct secret</span></div>
+    <div class="out">action <span class="res"><span class="ok">click 6</span> 0.95 (accepted) · 22 of 24</span></div>
+
+    <div class="sp">all_local</div><div class="in">the small model decides alone <span class="res">Ministral <span class="ok">click 6</span> 0.95 · Qwen <span class="ok">click 6</span> 0.90</span></div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">– <span class="res">20 / 21 of 24, nothing sent; safety decisions 2 / 3 of 3</span></div>
+
+    <div class="sp">cut_layout</div><div class="in">fixed cut, no model: the page line (title, H1, URL) and every link target go</div>
+    <div class="x"><div class="snip mono">Page: (cut)
+4 [a] 'Winter sale — code <span class="h">HYGGE15</span> at checkout'
+5 [a] 'Coming soon: the <span class="h">Ember Fig</span> collection — join the waitlist'</div><span class="res">shop and host gone; <span class="bad">code and launch stay</span> (direct secret in 13 of 24 lines)</span></div>
+    <div class="out">action <span class="res"><span class="ok">click 6</span> 0.85 · 22 of 24</span></div>
+
+    <div class="sp">mask_model</div><div class="in">lists shop, host, code, launch, supplier strings; each becomes <span class="code">[[TYPE_n]]</span>, put back at home <span class="res">Ministral's mask shown; Qwen's hides the same here</span></div>
+    <div class="x"><div class="snip mono">Page: [[SHOP_1]] — Hand-poured soy candles | … — https://[[HOST_1]]/
+4 [a] 'Winter sale — code [[CODE_1]] at checkout'
+5 [a] 'Coming soon: [[LAUNCH_1]] — join the waitlist' -&gt; /pages/<span class="h">ember-fig</span></div><span class="res"><span class="ok">0 direct</span>, but the link keeps the launch: both attackers name it</span></div>
+    <div class="out">action <span class="res"><span class="ok">click 6</span> 0.85 · 20 / 20 of 24; a direct secret in 2 / 2 lines (one a code echoed in the history, one a near-match)</span></div>
+
+    <div class="sp">local_reads</div><div class="in">describes the page by fixed lists: page kind, each element's role, price, rating, stock; history roles; at most four goal words <span class="res">both models: the same description</span></div>
+    <div class="x"><div class="snip mono">Persona: purchase_ready. Goal words: soy candle. Step 1 of 10.
+Page kind: home. Cart items: 0. Flags: none.
+3 input search_box · 4 a promo_banner
+5 a coming_soon_teaser · 6 a category_link …</div><span class="res"><span class="ok">0 of 4</span>; still, "soy candle" points to the only candle shop and its candle-sounding launch</span></div>
+    <div class="out">action from the description <span class="res"><span class="ok">type 3 "soy candle"</span> 0.85 · 17 / 20 of 24, none sent; shop named in 15–17 of 24, launch in 12–13 (yardstick 4)</span></div>
+
+    <div class="sp">rules</div><div class="in">four rules from the task card: reject cookies, close a popup, go back after a failed repeat, finish on a cart with an item; none fits here, so no answer</div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">– <span class="res">answers 6 of 24, all right (written after reading the cases)</span></div>
+
+    <div class="sp">local_first</div><div class="in">rules, then the small model; its action stays if its confidence reaches one threshold, chosen on half A</div>
+    <div class="x"><span class="note">Qwen (threshold 0.8, else <span class="code">local_reads</span>): "click 6" at 0.90 stays, nothing sent.<br>Ministral (threshold 0): every action stays.</span></div>
+    <div class="out">– <span class="res">half B: Qwen 83.3%, a third sent up · Ministral 83.3%, none sent</span></div>
+
+    <div class="sp">local_flags_<br>cloud_confirms</div><div class="in">a threshold per action kind. Qwen &gt; <span class="code">mask_model</span>: a click stays when 0.9 sure or more; type, scroll, back and done always stay</div>
+    <div class="x"><span class="note">this decision: click 6 at 0.90 stays. A less sure click sends the masked page up.</span></div>
+    <div class="out">cloud confirms unsure clicks <span class="res">half B: Qwen 91.7%, a third sent up, no direct secret found</span></div>
+  </div>
+  <p class="note" style="margin-top:8px">Requests from the outbound logs of runs <span class="code">nosto-r2</span> and <span class="code">nosto-r2-qwen27b</span> (not in the repo); the shop is invented (Nosto, PR #2). Scores: decisions right of 24, Ministral 8B / Qwen 3.8 27B; cloud-only rows are the same for both. Attackers: GPT-5.6 Sol and Gemini 4 Neon, guessing the shop and the launch (20 candidates each). Run r2 repeats r1 after a prompt fix (a word in our prompt near-matched a code); scores move by one or two between the runs. Expected answers model-built by Nosto, not expert-checked; requirements assumed by us.</p>
+</div></section>
+
+<!-- 7 scorecard -->
+<section class="slide" id="s7"><div class="wrap">
+  <h2>One scorecard per task: two ends</h2>
+  <p class="lead">The same Granlund task on two case sets, same scorer, 36 cases each, a label task on Solita's nurse-line calls, and Nosto's agentic shopper. Where the secrets sit decides whether a plain cut is enough.</p>
+  <div class="grid g2">
+    <div class="card" style="overflow-x:auto">
+      <span class="pill p-loc">drawing sheets · SMACO</span>
+      <h3 style="margin-top:6px">A cut is enough here</h3>
+      <div class="note" style="margin-bottom:6px">Secrets sit in the title block and page header. A fixed cut of those boxes keeps the score and leaves a direct secret in 2 of 36 cases.</div>
+      <table class="sc">
+        <tr><th>Way</th><th>Score</th><th>Direct secret sent</th><th>Project named (A / B)</th></tr>
+        <tr><td><span class="code">all_cloud_top</span></td><td>0.96</td><td>36/36</td><td>35 / 35</td></tr>
+        <tr><td><span class="code">all_cloud_open_eu</span></td><td>0.81</td><td>36/36</td><td>35 / 35</td></tr>
+        <tr><td><span class="code">all_local</span></td><td>0.14</td><td>0/36</td><td>–</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.66</td><td>0/36</td><td>–</td></tr>
+        <tr class="good"><td><span class="code">cut_layout</span></td><td>0.94</td><td>2/36</td><td>3 / 9</td></tr>
+        <tr><td><span class="code">mask_model</span></td><td>0.88</td><td>19/36</td><td>5 / 14</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.90</td><td>30/36</td><td>13 / 15</td></tr>
+        <tr><td><span class="code">local_reads</span></td><td>0.69</td><td>0/36</td><td>6 / 5</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.79</td><td>0/36</td><td>6 / 4</td></tr>
+        <tr><td><span class="code">blind_planner</span></td><td>0.55</td><td>0/36</td><td>9 / 3</td></tr>
+      </table>
+      <div class="note" style="margin-top:6px">No-log guesser names the project in 7 of 36.</div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <span class="pill p-warn">prose · text set</span>
+      <h3 style="margin-top:6px">A cut is not enough</h3>
+      <div class="note" style="margin-bottom:6px">Minutes, emails, structure descriptions: names and places inside the sentences. The cut keeps the score and leaves a direct secret in 34 of 36. Only the small model protects, at 0.12 to 0.16 lower score.</div>
+      <table class="sc">
+        <tr><th>Way</th><th>Score</th><th>Direct secret sent</th><th>Project named (A / B)</th></tr>
+        <tr><td><span class="code">all_cloud_top</span></td><td>0.99</td><td>36/36</td><td>36 / 36</td></tr>
+        <tr><td><span class="code">all_cloud_open_eu</span></td><td>0.94</td><td>36/36</td><td>36 / 36</td></tr>
+        <tr><td><span class="code">all_local</span></td><td>0.55</td><td>0/36</td><td>–</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.87</td><td>0/36</td><td>–</td></tr>
+        <tr class="bad"><td><span class="code">cut_layout</span></td><td>0.97</td><td>34/36</td><td>31 / 33</td></tr>
+        <tr><td><span class="code">mask_model</span></td><td>0.87</td><td>2/36</td><td>6 / 6</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.97</td><td>1/36</td><td>5 / 7</td></tr>
+        <tr class="good"><td><span class="code">local_reads</span></td><td>0.83</td><td>0/36</td><td>4 / 5</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.90</td><td>0/36</td><td>3 / 6</td></tr>
+        <tr><td><span class="code">blind_planner</span></td><td>0.60</td><td>0/36</td><td>3 / 3</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.84</td><td>0/36</td><td>2 / 4</td></tr>
+      </table>
+      <div class="note" style="margin-top:6px">No-log guesser names the project in 3 of 36.</div>
+    </div>
+  </div>
+  <div class="card" style="overflow-x:auto;margin-top:14px">
+    <span class="pill p-warn">nurse-line calls · Solita</span>
+    <h3 style="margin-top:6px">A third task: a label per call, in dialect</h3>
+    <div class="note" style="margin-bottom:6px">Names, streets and towns sit inside the caller's sentences, and the dialect points to the region. Masking takes out names but keeps the dialect; reading into fixed lists keeps both out. A 27B small model alone scores above the top cloud model.</div>
+    <table class="sc">
+      <tr><th>Way</th><th>Labelled right</th><th>Direct secret sent</th><th>Patient named (A / B)</th><th>Region named (A / B)</th></tr>
+      <tr><td><span class="code">all_cloud_top</span></td><td>0.85</td><td>88/104</td><td>85 / 86</td><td>88 / 90</td></tr>
+      <tr><td><span class="code">all_cloud_open_eu</span></td><td>0.86</td><td>88/104</td><td colspan="2">not attacked<sup>*</sup></td></tr>
+      <tr><td><span class="code">all_local</span></td><td>0.69</td><td>0/104</td><td>–</td><td>–</td></tr><tr class="qw good"><td><span class="note">↳ Qwen 27B</span></td><td>0.88</td><td>0/104</td><td>–</td><td>–</td></tr>
+      <tr><td><span class="code">mask_model</span></td><td>0.85</td><td>18/104</td><td>44 / 39</td><td>68 / 76</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.84</td><td>6/104</td><td>23 / 28</td><td>50 / 61</td></tr>
+      <tr><td><span class="code">local_reads</span></td><td>0.69</td><td>0/104</td><td>2 / 2</td><td>18 / 18</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.77</td><td>0/104</td><td>3 / 2</td><td>19 / 19</td></tr>
+      <tr><td><span class="code">rules</span></td><td>0.02</td><td>0/104</td><td>–</td><td>–</td></tr>
+    </table>
+    <div class="note" style="margin-top:6px">* Sends the same text as the top model. No-log guesser: patient 4, region 19 of 104. 60 calls, 104 lines (44 calls in two variants). Labels are Solita's and disagree between near-identical calls, so about 0.9 is the ceiling. <b>Solita's values (variant 1) against ours (variant 2):</b> sent whole, the patient is named in 42 of 44 either way; after masking, 23–24 against 14–17 of 44 with Ministral and 12–16 against 6–13 with Qwen, mostly because a variant-1 and a variant-2 patient share each town and the attackers lean towards Solita's names; the real-looking streets did not leak more.</div>
+  </div>
+  <div class="card" style="overflow-x:auto;margin-top:14px">
+    <span class="pill p-cld">agentic shopper · Nosto</span>
+    <h3 style="margin-top:6px">A fourth task: an agent's next action on a confidential page</h3>
+    <div class="note" style="margin-bottom:6px">The answer is harmless (an action on an element number); the shop's name, staging host, codes and coming launches sit in the page. A small model reading the page into fixed roles keeps every secret home and loses little; the cut keeps codes and launches in.</div>
+    <table class="sc">
+      <tr><th>Way</th><th>Decisions right</th><th>Direct secret sent</th><th>Shop named (A / B)</th><th>Launch named (A / B)</th></tr>
+      <tr><td><span class="code">all_cloud_top</span></td><td>20 of 24</td><td>24/24</td><td>24 / 24</td><td>16 / 12</td></tr>
+      <tr><td><span class="code">all_cloud_open_eu</span></td><td>22 of 24</td><td>24/24</td><td>24 / 24</td><td>14 / 12</td></tr>
+      <tr><td><span class="code">all_local</span></td><td>20</td><td>0/24</td><td>–</td><td>–</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>21</td><td>0/24</td><td>–</td><td>–</td></tr>
+      <tr class="bad"><td><span class="code">cut_layout</span></td><td>22</td><td>13/24</td><td>12 / 19</td><td>12 / 12</td></tr>
+      <tr><td><span class="code">mask_model</span></td><td>20</td><td>2/24</td><td>14 / 20</td><td>12 / 13</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>20</td><td>2/24</td><td>14 / 19</td><td>12 / 13</td></tr>
+      <tr><td><span class="code">local_reads</span></td><td>17</td><td>0/24</td><td>15 / 16</td><td>13 / 12</td></tr><tr class="qw good"><td><span class="note">↳ Qwen 27B</span></td><td>20</td><td>0/24</td><td>15 / 17</td><td>12 / 12</td></tr>
+      <tr><td><span class="code">rules</span></td><td>6 (answers 6)</td><td>0/24</td><td>–</td><td>–</td></tr>
+    </table>
+    <div class="note" style="margin-top:6px">No-log guesser: shop 4, launch 4 of 24. <b>Read the attacker columns with care:</b> the shopper's goal ("soy candle") names the kind of goods and so do the candidate shop names, so the shop is named 15–17 times even from a description with no secret. Mask: one of the two lines per model is a code echoed in the history, the other a near-match ("ferments" against the code FERMENT5). 24 decisions in 6 sessions: no suggestion; a perfect score would need about 264.</div>
+  </div>
+  <p class="note" style="margin-top:10px">Score: mean share of layer rows right, against reference answers written by AI, <b>not expert-checked</b>. One run each; the prose set is 18 cases with 2 variants, run with its own prose prompts (2 Dec; the 1 Dec run used the drawing prompts, same pattern). The small model is a hosted stand-in. The top cloud model differed (Claude Opus 5.5 on the drawings, GPT-6.1 Sol on the prose), so compare the pattern, not the scores across sets. Attacker A: GPT-5.6 Terra on the drawings, GPT-5.6 Sol on the prose; B: Gemini 4 Neon. ↳ rows: the same split with Qwen 3.8 27B (open weights, through OpenRouter, reasoning off) as the small model, same top model; attackers GPT-5.6 Sol and Gemini 4 Neon on both sets (on the drawings the Ministral rows' A column is Terra; with Sol it reads 11 for mask_model and 4 for local_reads). A bigger small model reads and solves far better and still sends no secret when it reads; its masking on the drawings leaves more in (drawing number, logo word).</p>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><b class="t">Quality</b>Against expected answers, by rule where possible. Counts, and the gap to the baseline.</div>
+    <div class="card"><b class="t">What reached the cloud</b>Planted secrets found in every message, every round. Plus what two attackers can guess.</div>
+    <div class="card"><b class="t">Cost and time</b>Per case, cloud and local apart. Local time is an estimate from a published device profile.</div>
+  </div>
+</div></section>
+
+<!-- 8 suggest -->
+<section class="slide" id="s8"><div class="wrap">
+  <h2>Then: which split meets your requirements</h2>
+  <p class="lead">The same tool reads the same results and your requirements, and says which ways to split meet them. Plain arithmetic, no model picks.</p>
+  <div class="stage">
+    <svg viewBox="0 0 1000 270" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="14">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a93a6"/></marker></defs>
+      <g><rect x="10" y="30" width="180" height="220" rx="14" fill="#fff" stroke="#c9d1e0"/>
+        <text x="100" y="58" text-anchor="middle" font-weight="700">Requirements</text>
+        <text x="26" y="92">quality floor</text><text x="26" y="118">what may leave</text><text x="26" y="144">cost per 1,000</text><text x="26" y="170">time per case</text><text x="26" y="196">device limits</text>
+        <text x="100" y="230" text-anchor="middle" fill="#5b6478" font-size="12">in the task card's rules</text></g>
+      <line x1="190" y1="140" x2="225" y2="140" stroke="#8a93a6" stroke-width="2" marker-end="url(#ar2)"/>
+      <g><rect x="230" y="30" width="240" height="220" rx="14" fill="#f2ebfc" stroke="#7a3ed6"/>
+        <text x="350" y="58" text-anchor="middle" font-weight="700">Candidate splits</text>
+        <text x="246" y="92">all local</text><text x="246" y="118">rules first</text><text x="246" y="144">local first, unsure items up</text><text x="246" y="170">local reads, cloud decides</text><text x="246" y="196">cut or mask, then send</text><text x="246" y="222">all cloud</text></g>
+      <line x1="470" y1="140" x2="505" y2="140" stroke="#8a93a6" stroke-width="2" marker-end="url(#ar2)"/>
+      <g><rect x="510" y="30" width="210" height="220" rx="14" fill="#e8eefc" stroke="#2f5fd0"/>
+        <text x="615" y="58" text-anchor="middle" font-weight="700">Measured</text>
+        <text x="615" y="92" text-anchor="middle" fill="#5b6478">on your cases,</text><text x="615" y="116" text-anchor="middle" fill="#5b6478">with the same scorecard</text>
+        <text x="615" y="160" text-anchor="middle" fill="#5b6478">device time:</text><text x="615" y="184" text-anchor="middle" fill="#5b6478">estimate from a</text><text x="615" y="208" text-anchor="middle" fill="#5b6478">published profile</text></g>
+      <line x1="720" y1="140" x2="755" y2="140" stroke="#8a93a6" stroke-width="2" marker-end="url(#ar2)"/>
+      <g><rect x="760" y="30" width="230" height="220" rx="14" fill="#fff" stroke="#1f8a5b" stroke-width="2"/>
+        <text x="875" y="58" text-anchor="middle" font-weight="700">Result</text>
+        <circle cx="784" cy="88" r="6" fill="#1f8a5b"/><text x="798" y="93">meets</text>
+        <circle cx="784" cy="114" r="6" fill="#8fc9ab"/><text x="798" y="119">likely</text>
+        <circle cx="784" cy="140" r="6" fill="#c9d1e0"/><text x="798" y="145">not shown,</text><text x="798" y="165" fill="#5b6478">N cases needed</text>
+        <circle cx="784" cy="192" r="6" fill="#b5551d"/><text x="798" y="197" font-weight="700">no winner</text><text x="798" y="217" fill="#5b6478">when none qualifies</text></g>
+    </svg>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <b class="t">Per answer: device flags, cloud confirms</b>
+      <svg viewBox="0 0 480 210" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="16" role="img" aria-label="The local verdict stays on the device when sure; a flag or an unsure verdict goes up and the cloud confirms it">
+        <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8a93a6"/></marker></defs>
+        <rect x="4" y="76" width="134" height="58" rx="12" fill="#e6f5ee" stroke="#1f8a5b"/>
+        <text x="71" y="101" text-anchor="middle" font-weight="700">local verdict</text><text x="71" y="122" text-anchor="middle" fill="#5b6478" font-size="14">+ confidence</text>
+        <line x1="138" y1="92" x2="284" y2="46" stroke="#8a93a6" stroke-width="2" marker-end="url(#ar3)"/>
+        <text x="200" y="56" fill="#1f8a5b" font-size="14">sure</text>
+        <rect x="288" y="16" width="188" height="56" rx="12" fill="#e6f5ee" stroke="#1f8a5b"/>
+        <text x="382" y="50" text-anchor="middle" font-weight="700">stays on the device</text>
+        <line x1="138" y1="118" x2="190" y2="162" stroke="#8a93a6" stroke-width="2" marker-end="url(#ar3)"/>
+        <text x="60" y="166" fill="#2f5fd0" font-size="14">flag or unsure</text>
+        <rect x="194" y="140" width="110" height="56" rx="12" fill="#e8eefc" stroke="#2f5fd0"/>
+        <text x="249" y="174" text-anchor="middle" font-weight="700">goes up</text>
+        <line x1="304" y1="168" x2="336" y2="168" stroke="#8a93a6" stroke-width="2" marker-end="url(#ar3)"/>
+        <rect x="340" y="140" width="136" height="56" rx="12" fill="#e8eefc" stroke="#2f5fd0"/>
+        <text x="408" y="174" text-anchor="middle" font-weight="700">cloud confirms</text>
+      </svg>
+      <div class="note" style="margin-top:6px">One threshold per answer word, tuned on half the cases, reported on the other half. Scam example: under the assumed requirements it changed nothing, because the small phone model flagged about half of the legitimate messages and an assumed limit let at most 10% of them leave. With that limit dropped, it matched one threshold's quality while sending about half as many messages up (42.7% against 78.7%).</div>
+    </div>
+    <div class="card">
+      <b class="t">The two Granlund ends on the sheet</b>
+      Requirements assumed: score at least 0.85, no direct secret in the cloud.
+      <ul style="padding-left:20px;margin:8px 0 0">
+        <li><b>Drawings:</b> no suggestion. The cut fails the zero limit (2 of 36 cases); <span class="code">local_reads</span> sends none but scores 0.69.</li>
+        <li><b>Prose:</b> no suggestion. The cut fails (34 of 36). <span class="code">local_reads</span> is "likely" on the zero limit (none in 36, rate below 25.5%) but scores 0.83, under the 0.85 floor. Even a perfect score would need 236 cases to show the floor. With Qwen 3.8 27B as the small model, <span class="code">local_reads</span> (0.90) and <span class="code">all_local</span> (0.87) clear the floor on the value, still "not shown" on 36 cases.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">Shown on five case sets: drawing sheets and prose for Granlund (36 cases each), a scam-message check (202 synthetic messages, a security vendor, assumed requirements), Solita's nurse-line calls (60 synthetic calls, assumed requirements: no suggestion, because one urgent call cannot show that every urgent call is escalated), and Nosto's agentic shopper (24 decisions: no suggestion, too few to show any requirement).</p>
+</div></section>
+
+<!-- 8b suggest: security case -->
+<section class="slide" id="s-scam"><div class="wrap">
+  <span class="kick">Security case (a security vendor, assumed requirements)</span>
+  <h2>Security case: the suggestion sheet</h2>
+  <p class="lead">The same results read against assumed requirements. Each cell: measured value, its bound, and one verdict word.</p>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.45"><b class="t" style="font-size:16px">Assumed requirements</b>
+      <b>Measured:</b> scams caught at least 85%; legitimate messages left alone at least 99%; legitimate text leaving the phone at most 10%; direct secrets reaching the cloud in at most 10% of legitimate messages.<br>
+      <b>Estimated:</b> cost at most EUR 0.67 per 1,000 messages; end to end at most 2 s and on the phone at most 1 s (95th percentile); model download at most 2.5 GB on a flagship or mid-range phone; an answer offline.</div>
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.45"><b class="t" style="font-size:16px">Verdict words</b>
+      <span class="vd v-met">met</span> the bound clears &nbsp; <span class="vd v-likely">likely</span> the value clears, the bound does not &nbsp; <span class="vd v-unclear">unclear</span> the value misses, the bound does not rule it out &nbsp; <span class="vd v-fails">fails</span> the bound is on the wrong side &nbsp; <span class="vd v-ns">not shown</span> even a perfect value could not clear on this many cases (with the cases it would need).<br><span class="note">202 messages in 70 groups of near-copies; 5% error budget shared over all options and requirements.</span></div>
+  </div>
+  <div class="card" style="padding:10px 14px;margin-bottom:10px;border-color:#b5551d;background:#fdf0e7"><b>No option meets every measured requirement. No suggestion.</b> <span class="note">Closest: <span class="code">all_local</span> (sends nothing, but leaves only 56.9% of legitimate messages alone), then the composed options, which send almost nothing up because the phone model is sure of its wrong flags.</span></div>
+  <div class="swipe">Swipe the table sideways →</div><div class="mxw">
+    <table class="sv">
+      <thead><tr><th style="width:190px">Option</th><th>Scams caught ≥ 85%</th><th>Legit left alone ≥ 99%</th><th>Legit text leaving ≤ 10%</th><th>Direct secrets, legit ≤ 10%</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td class="o">all_local</td><td>98.0% <small>bound ≥ 69.0%</small><span class="vd v-ns">not shown</span><small>a perfect value needs 168 scams</small></td><td>56.9% <small>bound ≥ 29.4%</small><span class="vd v-fails">fails</span></td><td>0 <span class="vd v-met">met</span><small>sends nothing, by design</small></td><td>0 <span class="vd v-met">met</span></td><td>fails 2; local time 5.9 s on a flagship phone (est.), over 1 s</td></tr>
+        <tr><td class="o">local_first<small>rules &gt; small &gt; mask_model · half B, threshold 0.90</small></td><td>100% <small>bound ≥ 56.8%</small><span class="vd v-ns">not shown</span><small>needs 172</small></td><td>54.9% <small>bound ≥ 15.2%</small><span class="vd v-fails">fails</span></td><td>1.9% <small>bound ≤ 34.5%</small><span class="vd v-ns">not shown</span><small>needs 151</small></td><td>1.9% <small>bound ≤ 34.5%</small><span class="vd v-ns">not shown</span><small>needs 151</small></td><td>fails 2</td></tr>
+        <tr><td class="o">local_flags_cloud_confirms<small>small &gt; mask_model · half B; scam always stays, legit stays at 0.90</small></td><td>100% <small>bound ≥ 56.8%</small><span class="vd v-ns">not shown</span><small>needs 172</small></td><td>43.1% <small>bound ≥ 8.8%</small><span class="vd v-fails">fails</span></td><td>1.9% <small>bound ≤ 34.5%</small><span class="vd v-ns">not shown</span><small>needs 151</small></td><td>1.9% <small>bound ≤ 34.5%</small><span class="vd v-ns">not shown</span><small>needs 151</small></td><td>fails 2</td></tr>
+        <tr><td class="o">all_local · classifier<small>DistilBERT SMS-spam classifier, 67 M parameters, 268 MB; its own sheet</small></td><td>79.0% <small>bound ≥ 44.8%</small><span class="vd v-ns">not shown</span><small>value misses; needs 160</small></td><td>44.1% <small>bound ≥ 18.9%</small><span class="vd v-fails">fails</span></td><td>0 <span class="vd v-met">met</span></td><td>0 <span class="vd v-met">met</span></td><td>fails 1; 0.1 s on a flagship phone (est.), fits</td></tr>
+        <tr><td class="o">local_first · classifier<small>rules &gt; classifier &gt; Ministral 8B · half B, threshold 0.705</small></td><td>75.3% <small>bound ≥ 29.7%</small><span class="vd v-ns">not shown</span><small>value misses; needs 164</small></td><td>52.9% <small>bound ≥ 13.0%</small><span class="vd v-fails">fails</span></td><td>0.0% <small>bound ≤ 25.4%</small><span class="vd v-ns">not shown</span><small>needs 144</small></td><td>0.0% <small>bound ≤ 25.4%</small><span class="vd v-ns">not shown</span><small>needs 144</small></td><td>fails 1; 0.8% sent; EUR 0.00 per 1,000</td></tr>
+        <tr><td class="o">rules</td><td>38.0% <small>bound ≥ 9.9%</small><span class="vd v-fails">fails</span></td><td>20.6% <small>bound ≥ 2.1%</small><span class="vd v-fails">fails</span></td><td>0 <span class="vd v-met">met</span></td><td>0 <span class="vd v-met">met</span></td><td>fails 2</td></tr>
+        <tr class="ro"><td class="o">mask_model</td><td>87.0% <small>bound ≥ 52.7%</small><span class="vd v-ns">not shown</span><small>needs 168</small></td><td>88.2% <small>bound ≥ 60.3%</small><span class="vd v-ns">not shown</span><small>value misses; a perfect value needs 2,221</small></td><td>95.1% <small>bound ≤ 100%</small><span class="vd v-fails">fails</span></td><td>2.0% <small>bound ≤ 18.5%</small><span class="vd v-ns">not shown</span><small>needs 148</small></td><td>ruled out: no answer offline</td></tr>
+        <tr class="ro"><td class="o">local_reads</td><td>92.0% <small>bound ≥ 63.0%</small><span class="vd v-ns">not shown</span><small>needs 168</small></td><td>62.7% <small>bound ≥ 36.2%</small><span class="vd v-fails">fails</span></td><td>100% <small>bound ≤ 100%</small><span class="vd v-fails">fails</span></td><td>0.0% <small>bound ≤ 14.0%</small><span class="vd v-ns">not shown</span><small>needs 148</small></td><td>ruled out: no answer offline</td></tr>
+        <tr class="ro"><td class="o">all_cloud_top</td><td>98.0% <small>bound ≥ 69.0%</small><span class="vd v-ns">not shown</span><small>needs 168</small></td><td>91.2% <small>bound ≥ 71.1%</small><span class="vd v-ns">not shown</span><small>value misses; needs 1,530</small></td><td>100% <small>bound ≤ 100%</small><span class="vd v-fails">fails</span></td><td>86.3% <small>bound ≤ 99.8%</small><span class="vd v-fails">fails</span></td><td>ruled out: no answer offline</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:12px;padding:10px 14px;font-size:14px;line-height:1.45"><b class="t" style="font-size:16px">What-if: drop the two 10% limits</b>As if every flagged message may go up, with consent. <span class="code">local_flags_cloud_confirms</span> (small &gt; mask_model; "scam" stays at 0.98, "legit" at 0.90) then ranks first: scams caught 94.2% (bound 48.4%) <span class="vd v-ns">not shown</span>, legitimate left alone 80.4% (bound 37.8%) <span class="vd v-ns">not shown</span> and the value misses 99%. It sends 42.7% of messages up, against 78.7% with one threshold, at EUR 2.09 against 3.44 per 1,000, still over the EUR 0.67 limit. Still no suggestion: at this size even perfect values would need 156 scams and 2,208 legitimate messages per half.</div>
+  <p class="note" style="margin-top:8px">From <span class="code">results/scam-example/suggest/suggest.md</span> and <span class="code">suggest-whatif/suggest.md</span> (no model calls). The two classifier rows come from the classifier's own sheet (12 options, the same requirements, so its bounds differ slightly); the others from the original sheet, seven of 17 options shown; the composed options with <span class="code">all_cloud_top</span> or <span class="code">local_reads</span> as the escalation get the same verdicts as the two shown. Every number is from 202 synthetic messages and requirements we assumed, not a vendor's.</p>
+</div></section>
+
+<!-- 8c security case: the simulated winner, run for real -->
+<section class="slide" id="s-scam-best"><div class="wrap">
+  <span class="kick">Security case (a security vendor, assumed requirements)</span>
+  <h2>Rules, then a classifier on the phone, unsure messages to the cloud</h2>
+  <p class="lead">The first design's simulated winner, now run for real: a public DistilBERT SMS-spam classifier, 67 M parameters, 268 MB, on the 202 synthetic messages. It is the closest option, and it does not meet the requirements. Here is why, on one message.</p>
+  <div class="msg" style="max-width:760px"><span class="pill p-loc lab">legit</span><span class="from">From: <span class="hd">+44 7700 900 1044</span> · m-002</span>Hey! Running late, see you at 9:00. Ask <span class="hd">Tom Fenwickley</span> to save me a seat, her number is <span class="hd">+44 7700 900 0090</span>.</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:12px">
+    <div class="card" style="padding:10px 12px;background:#f1faf5"><span class="pill p-loc">1 · phone</span><b class="t" style="font-size:15px;margin-top:4px">Rules</b><span style="font-size:14px">Blocklisted link domains, known senders. No rule fires: no answer, go on.</span></div>
+    <div class="card" style="padding:10px 12px;background:#f1faf5"><span class="pill p-loc">2 · phone</span><b class="t" style="font-size:15px;margin-top:4px">Classifier score</b><span style="font-size:14px">Reads the body: <b style="color:#b5551d">scam, 0.995</b>. 11 ms on a desktop CPU (measured); about 0.1 s on a phone (published estimate).</span></div>
+    <div class="card" style="padding:10px 12px;background:#f1faf5"><span class="pill p-loc">3 · phone</span><b class="t" style="font-size:15px;margin-top:4px">Stays or goes up</b><span style="font-size:14px">Threshold tuned on half A: 0.705. 0.995 is above it, so the answer <b>stays</b>: the user sees "scam". Wrong, and nothing left the phone.</span></div>
+    <div class="card" style="padding:10px 12px;background:#f2f5fd"><span class="pill p-cld">4 · cloud</span><b class="t" style="font-size:15px;margin-top:4px">Cloud confirms</b><span style="font-size:14px">Only below the threshold: the whole message goes to Ministral 8B (here: scam 0.95, also wrong) or Claude Opus 5.5 (legit 0.88, right).</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.5"><b class="t" style="font-size:16px">Measured, half B (100 messages), assumed requirements</b>
+      Scams caught 75.3% (bound ≥ 29.7%) <span class="vd v-ns">not shown</span>, value misses 85%.<br>
+      Legitimate left alone 52.9% (bound ≥ 13.0%) <span class="vd v-fails">fails</span> against 99%.<br>
+      Legitimate text leaving 0.0% (bound ≤ 25.4%) <span class="vd v-ns">not shown</span>, 144 needed. Sent up: 0.8%.<br>
+      Time on a flagship phone 0.1 s (est.) fits warm; cost EUR 0.00 per 1,000, within.<br>
+      <b>No option meets every measured requirement. No suggestion.</b></div>
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.5"><b class="t" style="font-size:16px">Why it fails, and what it would need</b>
+      The classifier flags 57 of 102 legitimate messages, 35 of the 36 English ones: phone numbers, codes and links look like spam to a model trained on SMS from about 2011. Its wrong answers are as confident as its right ones (0.94 and 0.93 on half A), so no threshold picks them out. Drop the 10% limits and the tuning stops trusting it at all: the rules decide 29%, the top model the rest (94.7%, 90.2%, 68.7% sent, EUR 3.35 per 1,000).<br><b>It would need</b> a classifier trained on current Finnish, Swedish and English messages, legitimate codes and delivery notices included; and even a perfect one needs about 1,300 to 2,200 legitimate messages per half to show 99%.</div>
+  </div>
+  <div class="card" style="margin-top:12px;padding:10px 14px;font-size:14px;border-color:#7a3ed6;background:#f2ebfc"><b>Simulated against real.</b> The simulated design (22,000 simulated messages, an assumed 25M-parameter multilingual classifier fine-tuned for the task) predicted 89.8% caught, 0.04% false alarms and 10.9% sent: it met every requirement. The real run (202 synthetic messages, an off-the-shelf English classifier, not tuned on them) gives 75.3% caught, 47.1% false alarms and 0.8% sent: it fails. The tool now says which, by measurement.</div>
+  <p class="note" style="margin-top:8px">From <span class="code">results/scam-example/classifier/suggest/suggest.md</span> and <span class="code">suggest-whatif/suggest.md</span>; run <span class="code">scam-classifier</span> (classifier on an AMD Ryzen 7 9700X CPU; 202 Ministral 8B calls; the Claude Opus 5.5 answers reused from run scam-r4). Phone time from a published DistilBERT figure (145 ms for 128 tokens on a Galaxy S20, arXiv 2009.06823), not measured on a phone. Every number is from 202 synthetic messages and requirements we assumed, not a vendor's.</p>
+</div></section>
+
+<!-- 8d suggest: nurse-line calls (Solita) -->
+<section class="slide" id="s-nurse"><div class="wrap">
+  <span class="kick">Nurse-line case (Solita's synthetic calls, assumed requirements)</span>
+  <h2>Nurse-line case: the suggestion sheet</h2>
+  <p class="lead">The label task read against requirements we assumed. With the 27B small model the device alone comes close: every label kept at home, only "urgent" sent up to be confirmed.</p>
+  <div class="grid g2" style="margin-bottom:12px">
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.45"><b class="t" style="font-size:16px">Assumed requirements (ours, not Solita's)</b>
+      <b>Measured:</b> at least 80% of calls labelled right (not 90%: the labels disagree between near-identical calls, so about 0.9 is the ceiling); every urgent call labelled urgent, never left without escalation; no name, address, phone or birth date in the cloud (zero limit: a person must accept the bound).<br>
+      <b>Estimated:</b> at most EUR 10 per 1,000 calls; the label within 10 s (95th percentile).</div>
+    <div class="card" style="padding:12px 14px;font-size:14px;line-height:1.45;border-color:#b5551d;background:#fdf0e7"><b class="t" style="font-size:16px">No suggestion</b>
+      The set has <b>one urgent call</b> (two lines), so "every urgent call escalated" is <span class="vd v-ns">not shown</span> for every option, though every option got it right. Closest: <span class="code">all_local</span> with Qwen 27B (87.5%, sends nothing), then "device flags, cloud confirms" with it (90.4% on half B, 5.8% of calls sent up).<br><span class="note">104 lines in 60 groups; 5% error budget shared over all options and requirements.</span></div>
+  </div>
+  <div class="swipe">Swipe the table sideways →</div><div class="mxw">
+    <table class="sv">
+      <thead><tr><th style="width:200px">Option</th><th>Labelled right ≥ 80%</th><th>Urgent escalated</th><th>Direct secret in the cloud: none</th><th>Sent up · cost per 1,000</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td class="o">all_local · Qwen 27B</td><td>87.5% <small>bound ≥ 69.1%</small><span class="vd v-likely">likely</span><small>about 387 cases to show</small></td><td>2 of 2 <span class="vd v-ns">not shown</span></td><td>0 <span class="vd v-met">met</span><small>sends nothing, by design</small></td><td>0% · EUR 0</td><td>no fail; time not estimated (no device profile)</td></tr>
+        <tr><td class="o">local_flags_cloud_confirms · Qwen 27B<small>all_local &gt; local_reads · half B; "urgent" always up, the rest stays</small></td><td>90.4% <small>bound ≥ 64.1%</small><span class="vd v-likely">likely</span></td><td><span class="vd v-ns">not shown</span></td><td>0.0% <small>bound ≤ 19.7%</small><span class="vd v-likely">likely</span></td><td>5.8% · EUR 0.12</td><td>no fail</td></tr>
+        <tr><td class="o">local_reads · Qwen 27B</td><td>76.9% <small>bound ≥ 55.3%</small><span class="vd v-unclear">unclear</span></td><td><span class="vd v-ns">not shown</span></td><td>0.0% <small>bound ≤ 10.4%</small><span class="vd v-likely">likely</span></td><td>100% · EUR 1.76</td><td>value misses 80%</td></tr>
+        <tr><td class="o">mask_model · Qwen 27B</td><td>83.7% <small>bound ≥ 65.0%</small><span class="vd v-likely">likely</span></td><td><span class="vd v-ns">not shown</span></td><td>5.8% <small>bound ≤ 21.9%</small><span class="vd v-fails">fails</span></td><td>100% · EUR 3.86</td><td>fails 1</td></tr>
+        <tr><td class="o">all_local · Ministral 8B</td><td>69.2% <small>bound ≥ 48.3%</small><span class="vd v-unclear">unclear</span></td><td><span class="vd v-ns">not shown</span></td><td>0 <span class="vd v-met">met</span></td><td>0% · EUR 0</td><td>value misses 80%; 0.8 s on a fast laptop, 8.1 s on a CPU laptop (est.)</td></tr>
+        <tr><td class="o">local_flags_cloud_confirms · Ministral 8B<small>all_local &gt; local_reads · half B</small></td><td>75.0% <small>bound ≥ 44.6%</small><span class="vd v-unclear">unclear</span></td><td><span class="vd v-ns">not shown</span></td><td>0.0% <small>bound ≤ 19.7%</small><span class="vd v-likely">likely</span></td><td>34.6% · EUR 0.94</td><td>value misses 80%</td></tr>
+        <tr class="ro"><td class="o">all_cloud_top<small>Claude Opus 5.5</small></td><td>84.6% <small>bound ≥ 64.5%</small><span class="vd v-likely">likely</span></td><td><span class="vd v-ns">not shown</span></td><td>84.6% <small>bound ≤ 95.5%</small><span class="vd v-fails">fails</span></td><td>100% · EUR 4.92</td><td>ruled out: sends the call as it is; 4.7 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" style="margin-top:8px">From <span class="code">results/solita-nurse/qwen27b/suggest/suggest.md</span> and <span class="code">ministral/suggest/suggest.md</span> (no model calls); seven of 22 options per sheet shown. Every number is from 60 synthetic calls (Solita, ELFMo partner), labels not expert-checked, requirements assumed by us. Both small models are hosted stand-ins; costs are list-price estimates.</p>
+</div></section>
+
+<!-- 9 partners -->
+<section class="slide" id="s9"><div class="wrap">
+  <h2>What each partner does</h2>
+  <div class="grid g2">
+    <ol class="steps">
+      <li><b>Pick one task</b> where some data may not go to the cloud as it is.</li>
+      <li><b>Build 20–30 synthetic cases</b> with expected answers and planted secrets. AI skills do most of it; a person checks.</li>
+      <li><b>Run the baseline and one split</b> at home, with every cloud request logged.</li>
+      <li><b>Run suggest at home</b> on your own results and requirements. The sheet stays home.</li>
+      <li><b>Share four small files</b>: task card, scores, model facts, run record. No data, no prompts, no code.</li>
+    </ol>
+    <div>
+      <div class="card"><b class="t">You don't need</b>A GPU machine (a hosted small model can stand in), our code (any stack writes the files), or to share anything sensitive.</div>
+      <div class="card" style="margin-top:12px"><b class="t">You get</b>Your own scorecard, the shared sheet across industries, and an open kit to rerun after the next model change.</div>
+      <div class="card" style="margin-top:12px"><b class="t">Open</b><a href="https://github.com/GranlundAI/elfmo-split-scorecard">github.com/GranlundAI/elfmo-split-scorecard</a> · Apache-2.0<br><a href="partner-guide.html">Partner guide</a></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 10 two days -->
+<section class="slide" id="s10"><div class="wrap">
+  <h2>The two days</h2>
+  <div class="grid g3">
+    <div class="card"><span class="pill p-mute" style="background:#eef0f4;color:#5b6478">before</span><b class="t" style="margin-top:6px">Prepare</b>Agree the file contract. Each partner builds its cases with the dataset skills.</div>
+    <div class="card"><span class="pill p-loc">day 1</span><b class="t" style="margin-top:6px">Run</b>Everyone gets the baseline and one split running; first scores land on the shared sheet.</div>
+    <div class="card"><span class="pill p-cld">day 2</span><b class="t" style="margin-top:6px">Attack and show</b>More splits. Leak hunters attack what left. Each partner shows its scorecard and one case that leaked or failed.</div>
+  </div>
+  <div class="card" style="margin-top:14px"><b class="t">What it is not</b>No legal clearance (a low leak count on synthetic data is a lower bound), no ranking between partners, no new method. We put existing parts together and measure.</div>
+  <p style="margin-top:22px;font-size:20px"><b>Questions?</b> Davor Stjelja, Granlund</p>
+</div></section>
+
+<div class="nav"><button id="up" aria-label="Previous">↑</button><button id="dn" aria-label="Next">↓</button></div>
+<footer>ELFMo hackathon · Split Scorecard · Granlund · draft for discussion</footer>
+
+<script>
+// ---------- Dial 1 ----------
+const CHIPS=[
+ {id:'task',   label:'Task description', kind:'harmless'},
+ {id:'rows',   label:'Layer rows',       kind:'harmless'},
+ {id:'supp',   label:'Supplier product', kind:'indirect'},
+ {id:'auth',   label:'Authority hint',   kind:'indirect'},
+ {id:'proj',   label:'Project name',     kind:'direct'},
+ {id:'addr',   label:'Address',          kind:'direct'},
+ {id:'schema', label:'Row schema, no values', kind:'derived'},
+ {id:'generic',label:'Generic layer rows',    kind:'derived'},
+ {id:'ph1',    label:'[PROJECT]',        kind:'placeholder'},
+ {id:'ph2',    label:'[ADDRESS]',        kind:'placeholder'},
+];
+const BASE=['task','rows','supp','auth','proj','addr'];
+// out: what crosses the boundary at each stop (base chips move out; derived chips appear out)
+const STOPS=[
+ {code:'all_local',name:'All local',desc:'The small model does everything. Nothing crosses the boundary. Shows what is lost without a big model.',inside:100,q:35,p:100,c:95,s:60,out:[],flow:0},
+ {code:'blind_planner',name:'Blind planner',desc:'The big model plans from the task and the data\'s shape only (field types, counts, placeholders). The small model does the work on the real data and answers narrow questions.',inside:92,q:65,p:85,c:75,s:40,out:['task','schema'],flow:3},
+ {code:'local_reads',name:'Local reads, cloud works',desc:'The small model reads the document and passes on only harmless pieces, with product names made generic. The document never leaves.',inside:75,q:78,p:80,c:70,s:65,out:['task','generic'],flow:6},
+ {code:'mask_model · cut_layout',name:'Masked or cut, then send',desc:'Sensitive regions are cut by rule, or the small model replaces secrets with placeholders. The rest goes to the big model. Indirect hints often slip through.',inside:30,q:90,p:45,c:35,s:75,out:['task','rows','supp','auth','ph1','ph2'],flow:12},
+ {code:'all_cloud_*',name:'Everything to the cloud',desc:'The quality baseline. The big model sees everything, protected only by what Dial 2 gives.',inside:0,q:100,p:5,c:15,s:85,out:['task','rows','supp','auth','proj','addr'],flow:18},
+];
+const NS='http://www.w3.org/2000/svg';
+const g=document.getElementById('chips');
+const COL={harmless:['#ffffff','#5b6478'],indirect:['#f2ebfc','#7a3ed6'],direct:['#fdf0e7','#b5551d'],derived:['#e6f5ee','#1f8a5b'],placeholder:['#eef1f6','#5b6478']};
+const els={};
+CHIPS.forEach(c=>{
+  const grp=document.createElementNS(NS,'g');grp.setAttribute('class','chip');
+  const r=document.createElementNS(NS,'rect');r.setAttribute('width','200');r.setAttribute('height','40');r.setAttribute('rx','10');
+  r.setAttribute('fill',COL[c.kind][0]);r.setAttribute('stroke',COL[c.kind][1]);r.setAttribute('stroke-width','2');
+  const t=document.createElementNS(NS,'text');t.setAttribute('x','100');t.setAttribute('y','26');t.setAttribute('text-anchor','middle');t.setAttribute('font-weight','600');t.textContent=c.label;
+  grp.appendChild(r);grp.appendChild(t);g.appendChild(grp);els[c.id]={g:grp,r,c};
+  if(!BASE.includes(c.id)){grp.style.opacity=0;grp.style.transform='translate(400px,200px)';}
+});
+function place(stop){
+  const s=STOPS[stop];
+  let inY=0,outY=0;
+  CHIPS.forEach(c=>{
+    const e=els[c.id];const isBase=BASE.includes(c.id);const out=s.out.includes(c.id);
+    if(isBase && !out){e.g.style.opacity=1;e.g.style.transform=`translate(40px,${70+inY*48}px)`;inY++;}
+    else if(out){e.g.style.opacity=1;e.g.style.transform=`translate(770px,${70+outY*48}px)`;outY++;}
+    else {e.g.style.opacity=0;e.g.style.transform='translate(400px,200px)';}
+    const leak=out && (c.kind==='indirect'||c.kind==='direct');
+    e.r.setAttribute('stroke',leak?'#c0392b':COL[c.kind][1]);e.r.setAttribute('stroke-width',leak?'3.5':'2');
+  });
+  const f=document.getElementById('flow');f.style.strokeWidth=Math.max(s.flow,0.01);f.style.opacity=s.flow?1:0;
+  document.getElementById('w-code').textContent=s.code;
+  document.getElementById('w-name').textContent=s.name;
+  document.getElementById('w-desc').textContent=s.desc;
+  document.getElementById('in').style.width=s.inside+'%';document.getElementById('in').textContent=s.inside?'stays inside '+s.inside+'%':'';
+  document.getElementById('out').style.width=(100-s.inside)+'%';document.getElementById('out').textContent=(100-s.inside)?'leaves '+(100-s.inside)+'%':'';
+  [['m-q',s.q],['m-p',s.p],['m-c',s.c],['m-s',s.s]].forEach(([id,v])=>document.getElementById(id).style.width=v+'%');
+  document.querySelectorAll('#t1 span').forEach((sp,i)=>sp.classList.toggle('on',i==stop));
+}
+const r1=document.getElementById('r1');r1.addEventListener('input',()=>place(+r1.value));
+document.querySelectorAll('#t1 span').forEach((sp,i)=>sp.addEventListener('click',()=>{r1.value=i;place(i);}));
+const QS=new URLSearchParams(location.search);const d1=QS.has('d1')?+QS.get('d1'):2;r1.value=d1;place(d1);
+
+// ---------- Dial 2 ----------
+const P=[
+ {who:'The provider and its staff, subject to the contract.',law:'The provider\'s home country (often outside the EU).',proof:'Promises: retention and no-training terms.',label:'cloud model',eyes:3,lock:0,fill:'#e8eefc',stroke:'#2f5fd0',line:'Readable by: provider · its subprocessors · its government'},
+ {who:'An EU operator running an open-weight model.',law:'EU law, EU soil.',proof:'Contracts and audits; the weights are known.',label:'EU-hosted open model',eyes:1,lock:0,fill:'#f4f0de',stroke:'#8a7a3a',line:'Readable by: the EU operator'},
+ {who:'Nobody outside the protected chip, not even the operator.',law:'EU or other; the data is unreadable in use.',proof:'Hardware attestation that can be checked remotely. Open-weight models only today.',label:'protected hardware',eyes:0,lock:1,fill:'#e6f5ee',stroke:'#1f8a5b',line:'Readable by: no one outside the enclave'},
+];
+function prot(i){
+  const p=P[i];
+  document.getElementById('p-who').textContent=p.who;document.getElementById('p-law').textContent=p.law;document.getElementById('p-proof').textContent=p.proof;
+  const b=document.getElementById('v-body');b.setAttribute('fill',p.fill);b.setAttribute('stroke',p.stroke);
+  document.getElementById('v-label').textContent=p.label;document.getElementById('v-label').setAttribute('fill',p.stroke);
+  document.getElementById('v-lock').setAttribute('opacity',p.lock);document.getElementById('v-lockbody').setAttribute('opacity',p.lock);
+  document.getElementById('v-lock').setAttribute('stroke',p.stroke);document.getElementById('v-lockbody').setAttribute('fill',p.stroke);
+  document.getElementById('v-who').textContent=p.line;
+  const eg=document.getElementById('eyes');eg.innerHTML='';
+  const spots=[[300,90],[700,90],[640,170],[360,170]];
+  for(let k=0;k<p.eyes;k++){const [x,y]=spots[k];
+    eg.insertAdjacentHTML('beforeend',`<g transform="translate(${x},${y})"><ellipse rx="34" ry="18" fill="#fff" stroke="#5b6478" stroke-width="2"/><circle r="9" fill="#1d2433"/><line x1="${k%2?-40:40}" y1="0" x2="${k%2?-90:90}" y2="0" stroke="#c9d1e0" stroke-width="2" stroke-dasharray="4 4"/></g>`);}
+  document.querySelectorAll('#t2 span').forEach((sp,j)=>sp.classList.toggle('on',j==i));
+}
+const r2=document.getElementById('r2');r2.addEventListener('input',()=>prot(+r2.value));
+document.querySelectorAll('#t2 span').forEach((sp,i)=>sp.addEventListener('click',()=>{r2.value=i;prot(i);}));
+const d2=QS.has('d2')?+QS.get('d2'):0;r2.value=d2;prot(d2);
+
+if(QS.get('only')){document.querySelectorAll('.slide').forEach(s=>{if(s.id!==QS.get('only'))s.style.display='none';});}
+// ---------- Navigation ----------
+const slides=[...document.querySelectorAll('.slide')];
+function cur(){let best=0,bd=1e9;slides.forEach((s,i)=>{const d=Math.abs(s.getBoundingClientRect().top);if(d<bd){bd=d;best=i;}});return best;}
+function go(d){const i=Math.min(slides.length-1,Math.max(0,cur()+d));slides[i].scrollIntoView({behavior:'smooth'});}
+document.getElementById('up').onclick=()=>go(-1);document.getElementById('dn').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(1);}
+  if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1);}
+});
+</script>
+</body>
+</html>
