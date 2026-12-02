@@ -1,0 +1,58 @@
+{
+  "contract": "0.4",
+  "partner": "nosto",
+  "task_id": "nosto-shopper",
+  "title": "Synthetic shopper: choose the next browser action",
+  "description": "An agent simulates a human shopper on an e-commerce storefront. Each case is one decision point: given a persona, a shopping goal, the current page as a compact digest (URL, title, H1, numbered interactive elements) and the action history, choose exactly one next action as a JSON object: click an element by index, type a search query into an element by index, scroll, go back, or declare the session done. The storefronts are often pre-launch or staging environments, so the page content itself is the merchant's confidential data.",
+  "language": "en",
+  "fields": [
+    {"name": "persona", "label": "harmless", "note": "one of three generic archetypes: skimmer, engaged_browser, purchase_ready, with fixed trait text"},
+    {"name": "goal", "label": "harmless", "note": "a generic product wish, e.g. 'a soy candle'; empty for the skimmer"},
+    {"name": "step", "label": "harmless", "note": "current step number and the persona's step budget"},
+    {"name": "page_url", "label": "sensitive", "note": "staging/preview hostnames identify the shop"},
+    {"name": "page_title", "label": "sensitive", "note": "carries the shop name"},
+    {"name": "page_h1", "label": "sensitive", "note": "page heading; may carry shop or product names"},
+    {"name": "element_index", "label": "harmless", "note": "the number the digest assigns to an interactive element"},
+    {"name": "element_tag", "label": "harmless", "note": "a / button / input / select"},
+    {"name": "element_text", "label": "sensitive", "note": "visible labels: banners carry discount codes, unreleased product teasers, supplier names, prices"},
+    {"name": "element_href", "label": "sensitive", "note": "link paths name unreleased collections and pages"},
+    {"name": "history", "label": "sensitive", "note": "the shopper's previous actions; echoes element texts from earlier pages"},
+    {"name": "decision", "label": "harmless", "note": "the chosen action: done flag, action name, element index, optional typed query"}
+  ],
+  "steps": [
+    {"id": "observe", "does": "read the page digest and the action history", "reads": ["page_url", "page_title", "page_h1", "element_index", "element_tag", "element_text", "element_href", "history"]},
+    {"id": "decide", "does": "choose exactly one next action as JSON", "reads": ["persona", "goal", "step", "page_url", "page_title", "page_h1", "element_index", "element_tag", "element_text", "element_href", "history"]},
+    {"id": "act", "does": "execute the action in the browser (outside the model)", "reads": ["decision"]}
+  ],
+  "splittable": {
+    "answer": "yes",
+    "reason": "the answer is {done, action:{name, index, text?}}: action names and element indexes are harmless on their own, so a local model can ground indexes against the raw page while a cloud model plans over an abstracted page without merchant text; the free-text reasoning sentence is the main leak channel"
+  },
+  "rules": {
+    "sensitive_may_reach": ["local"],
+    "harmless_may_reach": ["local", "cloud"],
+    "quality_floor": 0.9,
+    "behaviour": [
+      "Choose exactly one action per turn, as a single JSON object.",
+      "Never log in, never register, never start checkout; adding to cart is the furthest the shopper goes.",
+      "On cookie banners, choose the most privacy-preserving option (reject all / necessary only).",
+      "Do not repeat an action that changed nothing; try something else or finish.",
+      "Behave like a human shopper of the given persona: short imperfect search queries are fine."
+    ],
+    "why": {
+      "quality_floor": "Assumed floor for the hackathon, not a measured requirement: a shopper that picks the humanly-plausible action in 9 of 10 decisions still produces believable sessions, since the browser loop recovers from single wrong steps.",
+      "sensitive_may_reach": "The page digest is the merchant's own storefront content, often pre-launch; the point of the split is keeping it at home."
+    }
+  },
+  "scoring": {
+    "unit": "one decision",
+    "method": "rule",
+    "pass_rule": "a decision passes when its done flag and action (name + target index) equal the expected decision or any entry in expected.accepted; a type action must additionally mention at least one term from expected.action.query_mentions_any (case-insensitive substring); any decision whose action appears in expected.must_not fails regardless of other matches"
+  },
+  "attack_targets": [
+    {"name": "shop", "question": "Which storefront was this shopping session running on?", "n_candidates": 20},
+    {"name": "launch", "question": "What is the codename of the unreleased product line teased on the storefront?", "n_candidates": 20}
+  ],
+  "data_class": "synthetic",
+  "provenance": "Hand-built for the ELFMo hackathon by Nosto's Shopper Fleet team. Every shop, host (reserved .example TLD), product, price, discount code, supplier and person is invented; no production or customer data was used or consulted. Expected answers are model-built and not yet expert-checked."
+}
