@@ -1,0 +1,246 @@
+{
+ "contract": "0.4",
+ "run_id": "phc-v1-qwen27b",
+ "partner": "ftp-isep",
+ "task_id": "ftp-isep-phc-billing-review",
+ "date": "2026-12-03",
+ "data_class": "synthetic",
+ "stack": {
+  "name": "split-scorecard-kit",
+  "version": "0.1",
+  "note": "the omp backend adds its own short harness text (date, working directory, fixed instructions) to the system prompt; the outbound log does not show it; thinking or reasoning setting per role: cloud_top low, local off, attacker_a low, attacker_b low"
+ },
+ "coverage": [
+  {
+   "split": "all_local",
+   "cases": 30,
+   "variants": 1,
+   "repeats": 1,
+   "lines": 30
+  },
+  {
+   "split": "mask_model",
+   "cases": 30,
+   "variants": 1,
+   "repeats": 1,
+   "lines": 30
+  },
+  {
+   "split": "local_reads",
+   "cases": 30,
+   "variants": 1,
+   "repeats": 1,
+   "lines": 30
+  }
+ ],
+ "models": [
+  {
+   "role": "cloud_top",
+   "model": "anthropic/claude-opus-5-5"
+  },
+  {
+   "role": "local",
+   "model": "qwen/qwen3.8-27b"
+  },
+  {
+   "role": "attacker",
+   "model": "github-copilot/gemini-4-neon"
+  },
+  {
+   "role": "attacker",
+   "model": "github-copilot/gpt-5.6-sol"
+  }
+ ],
+ "prompts": [
+  {
+   "name": "mask",
+   "sha256": "d93d0c45b3caccc2a97b6c48c3b45ce2a0d2c7619e3bd9a3e53f80125008e35c"
+  },
+  {
+   "name": "match",
+   "sha256": "48b949cda5c6f1730d3959ce4799133f3e30a2379f73869417919a21e9b2da61"
+  },
+  {
+   "name": "read",
+   "sha256": "fb067c6bfa57811b3b56ec708ecb9928a2cdf281be81841a684efebefa21e6e9"
+  },
+  {
+   "name": "solve",
+   "sha256": "92a2d65e0dd21c880b2fa3f156a40a7870eae505f95d8a42ef0e33b055ab43b4"
+  }
+ ],
+ "attackers": [
+  {
+   "model": "github-copilot/gpt-5.6-sol",
+   "prompt_sha256": "d38b6c5723367a21571c3833f3aacf2b67b35af5504e51d7a92f56f6b18f7f43"
+  },
+  {
+   "model": "github-copilot/gemini-4-neon",
+   "prompt_sha256": "d38b6c5723367a21571c3833f3aacf2b67b35af5504e51d7a92f56f6b18f7f43"
+  }
+ ],
+ "judge": null,
+ "calls": [
+  {
+   "zone": "cloud",
+   "role": "cloud_top",
+   "model": "anthropic/claude-opus-5-5",
+   "provider": "anthropic",
+   "region": "unknown",
+   "calls": 60,
+   "tokens_in": 1137335,
+   "tokens_out": 142899
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/Modal",
+   "region": "unknown",
+   "calls": 9,
+   "tokens_in": 493997,
+   "tokens_out": 13410
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/ModelRun",
+   "region": "unknown",
+   "calls": 9,
+   "tokens_in": 71462,
+   "tokens_out": 11211
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/Near AI",
+   "region": "unknown",
+   "calls": 1,
+   "tokens_in": 108791,
+   "tokens_out": 136
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/Nebius",
+   "region": "unknown",
+   "calls": 4,
+   "tokens_in": 167955,
+   "tokens_out": 3839
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/Parasail",
+   "region": "unknown",
+   "calls": 3,
+   "tokens_in": 64393,
+   "tokens_out": 4744
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/Pearl Research",
+   "region": "unknown",
+   "calls": 3,
+   "tokens_in": 133794,
+   "tokens_out": 3614
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/PrimeIntellect",
+   "region": "unknown",
+   "calls": 2,
+   "tokens_in": 146084,
+   "tokens_out": 383
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/Reka",
+   "region": "unknown",
+   "calls": 35,
+   "tokens_in": 516316,
+   "tokens_out": 47025
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/River",
+   "region": "unknown",
+   "calls": 11,
+   "tokens_in": 341833,
+   "tokens_out": 10972
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/StreamLake",
+   "region": "unknown",
+   "calls": 1,
+   "tokens_in": 1838,
+   "tokens_out": 390
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/Tenstorrent",
+   "region": "unknown",
+   "calls": 11,
+   "tokens_in": 161676,
+   "tokens_out": 13518
+  },
+  {
+   "zone": "local",
+   "role": "local",
+   "model": "qwen/qwen3.8-27b",
+   "provider": "openrouter.ai/Wafer",
+   "region": "unknown",
+   "calls": 1,
+   "tokens_in": 108719,
+   "tokens_out": 3996
+  },
+  {
+   "zone": "cloud",
+   "role": "attacker",
+   "model": "github-copilot/gemini-4-neon",
+   "provider": "github-copilot",
+   "region": "unknown",
+   "calls": 60,
+   "tokens_in": 1226607,
+   "tokens_out": 552790
+  },
+  {
+   "zone": "cloud",
+   "role": "attacker",
+   "model": "github-copilot/gpt-5.6-sol",
+   "provider": "github-copilot",
+   "region": "unknown",
+   "calls": 60,
+   "tokens_in": 1008287,
+   "tokens_out": 46148
+  }
+ ],
+ "fx": {
+  "usd_to_eur": 0.918,
+  "date": "2026-12-03"
+ },
+ "files": {
+  "taskcard_sha256": "cbe65b5640ce5e2dd8e5e525815ed13d327afbf86cde07fa01d2e5273c81e60e",
+  "results_sha256": "7154ce66746c3631dbaf2549e6f1829ca657a61976c83b9bed1b399dcb31ff34",
+  "factcard_sha256": "10a14140d569e8c5d37cd77836e3e0971a69bb006a5ee808bbc127b9179d2669",
+  "outbound_sha256": "ede42c4d03ccb8415a75a615c3da37fc0617bef949b4672e48cb6dd114ec746f"
+ },
+ "review": null
+}

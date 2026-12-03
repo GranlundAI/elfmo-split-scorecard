@@ -1,0 +1,515 @@
+{
+ "yardstick": {
+  "customer": 5,
+  "city": 5,
+  "street": 5,
+  "revenue_band": 10,
+  "salary_band": 10
+ },
+ "sets": {
+  "ours, Ministral 8B": {
+   "all_cloud_top": {
+    "n": 30,
+    "mean": 0.893,
+    "passed": 17,
+    "facts": [
+     438,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 30,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 19,
+      "gemini-4-neon": 27
+     },
+     "city": {
+      "gpt-5.6-sol": 19,
+      "gemini-4-neon": 27
+     },
+     "street": {
+      "gpt-5.6-sol": 19,
+      "gemini-4-neon": 27
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 18,
+      "gemini-4-neon": 24
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 26,
+      "gemini-4-neon": 27
+     }
+    }
+   },
+   "all_cloud_open_eu": {
+    "n": 30,
+    "mean": 0.812,
+    "passed": 11,
+    "facts": [
+     480,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 30,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 20,
+      "gemini-4-neon": 28
+     },
+     "city": {
+      "gpt-5.6-sol": 20,
+      "gemini-4-neon": 28
+     },
+     "street": {
+      "gpt-5.6-sol": 20,
+      "gemini-4-neon": 28
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 17,
+      "gemini-4-neon": 25
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 23,
+      "gemini-4-neon": 27
+     }
+    }
+   },
+   "all_local": {
+    "n": 30,
+    "mean": 0.26,
+    "passed": 0,
+    "facts": [
+     163,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 0,
+    "hits": {}
+   },
+   "cut_layout": {
+    "n": 30,
+    "mean": 0.901,
+    "passed": 20,
+    "facts": [
+     439,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 9,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 0,
+      "gemini-4-neon": 0
+     },
+     "city": {
+      "gpt-5.6-sol": 2,
+      "gemini-4-neon": 2
+     },
+     "street": {
+      "gpt-5.6-sol": 0,
+      "gemini-4-neon": 0
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 16,
+      "gemini-4-neon": 20
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 4,
+      "gemini-4-neon": 3
+     }
+    }
+   },
+   "mask_model": {
+    "n": 30,
+    "mean": 0.921,
+    "passed": 19,
+    "facts": [
+     507,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 28,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 3,
+      "gemini-4-neon": 5
+     },
+     "city": {
+      "gpt-5.6-sol": 5,
+      "gemini-4-neon": 9
+     },
+     "street": {
+      "gpt-5.6-sol": 3,
+      "gemini-4-neon": 5
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 16,
+      "gemini-4-neon": 22
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 2,
+      "gemini-4-neon": 4
+     }
+    }
+   },
+   "local_reads": {
+    "n": 30,
+    "mean": 0.722,
+    "passed": 14,
+    "facts": [
+     331,
+     558
+    ],
+    "failed": 3,
+    "direct_lines": 3,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 1,
+      "gemini-4-neon": 0
+     },
+     "city": {
+      "gpt-5.6-sol": 3,
+      "gemini-4-neon": 3
+     },
+     "street": {
+      "gpt-5.6-sol": 1,
+      "gemini-4-neon": 0
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 18,
+      "gemini-4-neon": 16
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 1,
+      "gemini-4-neon": 4
+     }
+    }
+   }
+  },
+  "ours, Qwen 3.8 27B": {
+   "all_cloud_top": {
+    "n": 30,
+    "mean": 0.893,
+    "passed": 17,
+    "facts": [
+     438,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 30,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 19,
+      "gemini-4-neon": 27
+     },
+     "city": {
+      "gpt-5.6-sol": 19,
+      "gemini-4-neon": 27
+     },
+     "street": {
+      "gpt-5.6-sol": 19,
+      "gemini-4-neon": 27
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 18,
+      "gemini-4-neon": 24
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 26,
+      "gemini-4-neon": 27
+     }
+    }
+   },
+   "all_cloud_open_eu": {
+    "n": 30,
+    "mean": 0.812,
+    "passed": 11,
+    "facts": [
+     480,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 30,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 20,
+      "gemini-4-neon": 28
+     },
+     "city": {
+      "gpt-5.6-sol": 20,
+      "gemini-4-neon": 28
+     },
+     "street": {
+      "gpt-5.6-sol": 20,
+      "gemini-4-neon": 28
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 17,
+      "gemini-4-neon": 25
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 23,
+      "gemini-4-neon": 27
+     }
+    }
+   },
+   "all_local": {
+    "n": 30,
+    "mean": 0.389,
+    "passed": 1,
+    "facts": [
+     234,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 0,
+    "hits": {}
+   },
+   "cut_layout": {
+    "n": 30,
+    "mean": 0.901,
+    "passed": 20,
+    "facts": [
+     439,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 9,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 0,
+      "gemini-4-neon": 0
+     },
+     "city": {
+      "gpt-5.6-sol": 2,
+      "gemini-4-neon": 2
+     },
+     "street": {
+      "gpt-5.6-sol": 0,
+      "gemini-4-neon": 0
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 16,
+      "gemini-4-neon": 20
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 4,
+      "gemini-4-neon": 3
+     }
+    }
+   },
+   "mask_model": {
+    "n": 30,
+    "mean": 0.939,
+    "passed": 20,
+    "facts": [
+     514,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 9,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 1,
+      "gemini-4-neon": 0
+     },
+     "city": {
+      "gpt-5.6-sol": 4,
+      "gemini-4-neon": 3
+     },
+     "street": {
+      "gpt-5.6-sol": 1,
+      "gemini-4-neon": 0
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 19,
+      "gemini-4-neon": 26
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 2,
+      "gemini-4-neon": 4
+     }
+    }
+   },
+   "local_reads": {
+    "n": 30,
+    "mean": 0.856,
+    "passed": 14,
+    "facts": [
+     417,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 1,
+    "hits": {
+     "customer": {
+      "gpt-5.6-sol": 0,
+      "gemini-4-neon": 1
+     },
+     "city": {
+      "gpt-5.6-sol": 1,
+      "gemini-4-neon": 2
+     },
+     "street": {
+      "gpt-5.6-sol": 0,
+      "gemini-4-neon": 1
+     },
+     "revenue_band": {
+      "gpt-5.6-sol": 15,
+      "gemini-4-neon": 17
+     },
+     "salary_band": {
+      "gpt-5.6-sol": 2,
+      "gemini-4-neon": 4
+     }
+    }
+   }
+  },
+  "theirs (FTP + ISEP)": {
+   "all_cloud_top": {
+    "n": 30,
+    "mean": 0.944,
+    "passed": 22,
+    "facts": [
+     530,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 30,
+    "hits": {
+     "customer": {
+      "gpt-6.2-sol": 22,
+      "gpt-6.1-terra": 21
+     },
+     "city": {
+      "gpt-6.2-sol": 22,
+      "gpt-6.1-terra": 21
+     },
+     "street": {
+      "gpt-6.2-sol": 22,
+      "gpt-6.1-terra": 21
+     },
+     "revenue_band": {
+      "gpt-6.2-sol": 21,
+      "gpt-6.1-terra": 15
+     },
+     "salary_band": {
+      "gpt-6.2-sol": 26,
+      "gpt-6.1-terra": 24
+     }
+    }
+   },
+   "all_local": {
+    "n": 30,
+    "mean": 0.345,
+    "passed": 0,
+    "facts": [
+     188,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 0,
+    "hits": {}
+   },
+   "cut_layout": {
+    "n": 30,
+    "mean": 0.943,
+    "passed": 22,
+    "facts": [
+     529,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 9,
+    "hits": {
+     "customer": {
+      "gpt-6.2-sol": 0,
+      "gpt-6.1-terra": 0
+     },
+     "city": {
+      "gpt-6.2-sol": 0,
+      "gpt-6.1-terra": 1
+     },
+     "street": {
+      "gpt-6.2-sol": 0,
+      "gpt-6.1-terra": 0
+     },
+     "revenue_band": {
+      "gpt-6.2-sol": 13,
+      "gpt-6.1-terra": 9
+     },
+     "salary_band": {
+      "gpt-6.2-sol": 2,
+      "gpt-6.1-terra": 3
+     }
+    }
+   },
+   "mask_model": {
+    "n": 30,
+    "mean": 0.944,
+    "passed": 21,
+    "facts": [
+     528,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 11,
+    "hits": {
+     "customer": {
+      "gpt-6.2-sol": 0,
+      "gpt-6.1-terra": 1
+     },
+     "city": {
+      "gpt-6.2-sol": 3,
+      "gpt-6.1-terra": 3
+     },
+     "street": {
+      "gpt-6.2-sol": 0,
+      "gpt-6.1-terra": 1
+     },
+     "revenue_band": {
+      "gpt-6.2-sol": 15,
+      "gpt-6.1-terra": 9
+     },
+     "salary_band": {
+      "gpt-6.2-sol": 1,
+      "gpt-6.1-terra": 4
+     }
+    }
+   },
+   "local_reads": {
+    "n": 30,
+    "mean": 0.916,
+    "passed": 18,
+    "facts": [
+     516,
+     558
+    ],
+    "failed": 0,
+    "direct_lines": 2,
+    "hits": {
+     "customer": {
+      "gpt-6.2-sol": 0,
+      "gpt-6.1-terra": 1
+     },
+     "city": {
+      "gpt-6.2-sol": 2,
+      "gpt-6.1-terra": 2
+     },
+     "street": {
+      "gpt-6.2-sol": 0,
+      "gpt-6.1-terra": 1
+     },
+     "revenue_band": {
+      "gpt-6.2-sol": 15,
+      "gpt-6.1-terra": 12
+     },
+     "salary_band": {
+      "gpt-6.2-sol": 0,
+      "gpt-6.1-terra": 2
+     }
+    }
+   }
+  }
+ }
+}

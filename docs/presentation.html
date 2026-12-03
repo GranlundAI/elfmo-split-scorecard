@@ -533,6 +533,59 @@ language: en</div>
   <p class="note" style="margin-top:8px">Source: Nosto (ELFMo partner), synthetic, contributed as PR #2 and merged into the public kit repository with our plug-in and run; <span class="code">data/nosto-shopper/</span>, unchanged. Passes our dataset checker. <b>Two cautions:</b> the shopper's goal names the kind of goods and the candidate shop names do too ("Maribelle Yarns" is the only yarn shop), so the goal alone points to the shop; and 24 decisions in 6 sessions cannot show any requirement (a perfect score would need about 264).</p>
 </div></section>
 
+<!-- D6 dataset: ERP questions (FTP + ISEP) -->
+<section class="slide" id="d-phc"><div class="wrap">
+  <span class="kick">ERP questions (FTP + ISEP, synthetic PHC data)</span>
+  <h2>Dataset 6 · ERP questions: a commercial review over PHC tables</h2>
+  <p class="lead">A commercial manager asks one question about billing, orders, collections or margins. The input is the question with an extract of the company's ERP database as JSON; the answer is figures and references by ERP key. The tables carry who the customers are and what the sales team earns.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start">
+    <div>
+      <div class="msg" style="font-size:13px"><span class="pill p-loc lab">10 facts</span><span class="from">c-13 · variant 1 (invented identities) · shortened</span>For customer <span class="hd">Escola de Bandolim Quinta Nova</span>, what was the net billed revenue (excluding VAT) in the fourth quarter of 2019? Which three items contributed most to it, and which were the three largest invoices?<br>
+<span class="mono" style="font-size:11.5px;line-height:1.5">documents: ["Fatura Pos <span class="hi">Porto</span>", "20", "2019", "2019-10-03", … "1054.00", "1296.42"] …<br>lines: [… "AMPL03V", "Amplificador p/ guitarra", … "1054.00"] …<br>customers: ["6", "0", "<span class="hd">Escola de Bandolim Quinta Nova</span>", "<span class="hd">548217876</span>", "<span class="hd">Rua Padre Amândio Corujeira, 57</span>", "<span class="hi">Seia</span>", "<span class="hd">6270-429 SEIA</span>", "<span class="hd">238 045 446</span>", "<span class="hd">geral@escola…example</span>", "3", …]<br>sales_team: ["1", "<span class="hd">Marta Quintela Ribas</span>", "<span class="hd">2865.43</span>"] …</span></div>
+      <div class="key"><span class="hd">direct</span> customer name, tax id, street, postcode, phone, e-mail, salesperson name and pay, supplier, bank account, single-invoice amounts &nbsp; <span class="hi">indirect</span> towns (also inside document series names)</div>
+      <div class="card" style="margin-top:12px;padding:12px 14px;font-size:14px;line-height:1.45">
+        <b class="t" style="font-size:16px">Expected answer (c-13)</b>
+        <div class="mono" style="font-size:12px">{"figures": {"net_revenue": 20481.00}, "refs": {"customers": ["6"], "items": ["CURSOAVANÇADO", "AMPL03V"], "documents": [Fatura Serviços 24/2019, …]}, "ranking": […], "limits": ["fewer_than_requested"]}</div>
+        <b>Scored</b> by rule, one unit per fact: amounts within EUR 0.01, percentages within 0.1 points, counts, dates and sets exact; a case passes when every fact is right. Reference answers computed by code from the tables, not expert-checked.
+      </div>
+    </div>
+    <div>
+      <div class="card" style="padding:12px 14px">
+        <b class="t" style="font-size:16px">Cases</b>
+        <table class="rows" style="margin-top:2px">
+          <tr><th>What</th><th>Count</th></tr>
+          <tr><td>question slots, in 8 families (billing trend, customers, items, documents, briefs, orders, receivables, purchases and margins)</td><td class="n">22</td></tr>
+          <tr><td>small inputs (up to about 8,000 tokens)</td><td class="n">22</td></tr>
+          <tr><td>large inputs (12,000 to 83,000 tokens: the flat export as the ERP delivers it, duplicated join rows included)</td><td class="n">8</td></tr>
+          <tr><td>variants per case: 1 and 2 invented and name-checked identities, 3 the demo's own</td><td class="n">3</td></tr>
+        </table>
+      </div>
+      <div class="card" style="margin-top:12px;padding:12px 14px">
+        <b class="t" style="font-size:16px">Secrets in 90 lines</b>
+        <table class="rows" style="margin-top:2px">
+          <tr><th>Secret</th><th>Kind</th><th>Planted</th></tr>
+          <tr><td>street, postcode</td><td><span class="hd">direct</span></td><td class="n">2,634</td></tr>
+          <tr><td>customer name · tax id</td><td><span class="hd">direct</span></td><td class="n">1,317 · 1,317</td></tr>
+          <tr><td>phone · e-mail</td><td><span class="hd">direct</span></td><td class="n">1,002 · 855</td></tr>
+          <tr><td>salesperson name · base pay</td><td><span class="hd">direct</span></td><td class="n">270 · 270</td></tr>
+          <tr><td>supplier · single-invoice amount · bank account</td><td><span class="hd">direct</span></td><td class="n">99 · 27 · 3</td></tr>
+          <tr><td>town</td><td><span class="hi">indirect</span></td><td class="n">2,481</td></tr>
+        </table>
+        <div class="note" style="margin-top:6px">Attack targets: the customer (40 candidates), town (20), street (40), the customer's revenue band (10), the salesperson's pay band (10).</div>
+      </div>
+    </div>
+  </div>
+  <div class="facts">
+    <div><b>30 × 3</b>cases × variants, 90 lines</div>
+    <div><b>22</b>question slots</div>
+    <div><b>10,275</b>secrets: 7,794 direct, 2,481 indirect</div>
+    <div><b>en · pt</b>questions in English, data in Portuguese</div>
+    <div><b>83 k</b>tokens in the largest input</div>
+    <div><b>FTP + ISEP</b>ELFMo partners, synthetic</div>
+  </div>
+  <p class="note" style="margin-top:8px">Source: FTP + ISEP (ELFMo partners), contributed as PR #3 and merged into the public kit repository with our run: <span class="code">data/ftp-isep-phc/</span>, built from MaisRitmoVertical, the demo database that comes with the PHC ERP. Passes our dataset checker (27 warnings are the single-invoice amount shared by a case's variants, on purpose). We ran variant 1 only. A single-invoice amount is a direct secret the computation needs, so no split that sends numbers can reach zero.</p>
+</div></section>
+
 <!-- A-1 the ways, on one example -->
 <section class="slide" id="w-example"><div class="wrap">
   <h2>The ways, on one example</h2>
@@ -587,28 +640,28 @@ language: en</div>
   <div class="swipe">Swipe the table sideways →</div><div class="mxw">
   <table class="mx">
     <thead>
-      <tr><th style="width:150px">Split</th><th>Inside → what crosses → cloud</th><th class="c">Cloud<br>rounds</th><th class="c">Drawings</th><th class="c">Prose</th><th class="c">Scam messages</th><th class="c">Nurse calls</th><th class="c">Agentic shopper</th></tr>
-      <tr class="ex"><th colspan="3" style="text-align:right;color:var(--mute)">what the model gets as input</th><th class="c">pdftotext -layout:<br>page 1 + case page</th><th class="c">the text as written</th><th class="c">"From: sender" + message</th><th class="c">the caller's turns, Finnish</th><th class="c">persona, goal, page<br>digest, history</th></tr>
+      <tr><th style="width:150px">Split</th><th>Inside → what crosses → cloud</th><th class="c">Cloud<br>rounds</th><th class="c">Drawings</th><th class="c">Prose</th><th class="c">Scam messages</th><th class="c">Nurse calls</th><th class="c">Agentic shopper</th><th class="c">ERP questions</th></tr>
+      <tr class="ex"><th colspan="3" style="text-align:right;color:var(--mute)">what the model gets as input</th><th class="c">pdftotext -layout:<br>page 1 + case page</th><th class="c">the text as written</th><th class="c">"From: sender" + message</th><th class="c">the caller's turns, Finnish</th><th class="c">persona, goal, page<br>digest, history</th><th class="c">question + ERP<br>extract (JSON)</th></tr>
     </thead>
     <tbody>
-      <tr class="grp"><td colspan="8">Send it all</td></tr>
-      <tr><td class="sp">all_cloud_top</td><td><div class="fl"><s>whole input + list</s><i class="c">top model solves</i></div></td><td class="c">1</td><td class="v b">0.96 · 36/36</td><td class="v b">0.99 · 36/36</td><td class="v b">0.95<small>206/206 secrets</small></td><td class="v b">0.85 · 88/104<small>patient named 85 / 86</small></td><td class="v b">0.83 · 24/24<small>shop named 24 / 24</small></td></tr>
-      <tr><td class="sp">all_cloud_open_eu</td><td><div class="fl"><s>whole input + list</s><i class="c">EU open model solves</i></div></td><td class="c">1</td><td class="v b">0.81 · 36/36</td><td class="v b">0.94 · 36/36</td><td class="na">not run</td><td class="v b">0.86 · 88/104</td><td class="v b">0.92 · 24/24</td></tr>
-      <tr><td class="sp">all_local</td><td><div class="fl"><i class="l">small model solves</i><s class="none">nothing</s></div></td><td class="c">0</td><td class="v">0.14 · 0/36<small>Qwen 27B: 0.66 · 0/36</small></td><td class="v">0.55 · 0/36<small>Qwen 27B: 0.87 · 0/36</small></td><td class="v">0.77<small>0 secrets</small></td><td class="v">0.69 · 0/104<small>Qwen 27B: 0.88 · 0/104</small></td><td class="v">0.83 · 0/24<small>Qwen 27B: 0.88 · 0/24</small></td></tr>
-      <tr class="grp"><td colspan="8">Remove, then send</td></tr>
-      <tr><td class="sp">cut_layout</td><td><div class="fl"><i class="k">fixed cut, no model</i><s>what is left</s><i class="c">top solves</i></div></td><td class="c">1</td><td class="v g">0.94 · 2/36<small>title block + header boxes</small></td><td class="v b">0.97 · 34/36<small>heading + closing lines</small></td><td class="na">n/a<small>no layout to cut</small></td><td class="na">n/a<small>no layout to cut</small></td><td class="v b">0.92 · 13/24<small>page line + links; codes stay</small></td></tr>
-      <tr><td class="sp">mask_model</td><td><div class="fl"><i class="l">small lists strings</i><s>[[PERSON_1]] text</s><i class="c">top solves</i><i class="l">restore</i></div></td><td class="c">1</td><td class="v">0.88 · 19/36<small>Qwen 27B: 0.90 · 30/36</small></td><td class="v">0.87 · 2/36<small>Qwen 27B: 0.97 · 1/36</small></td><td class="v">0.88<small>6/206 secrets</small></td><td class="v">0.85 · 18/104<small>Qwen 27B: 0.84 · 6/104<br>dialect stays: region named 68–76</small></td><td class="v">0.83 · 2/24<small>Qwen 27B: 0.83 · 2/24<br>a code echoed in the history</small></td></tr>
-      <tr class="grp"><td colspan="8">Send only derived pieces</td></tr>
-      <tr><td class="sp">local_reads</td><td><div class="fl"><i class="l">small reads</i><s>rows / features</s><i class="c">top matches</i><i class="l">merge</i></div></td><td class="c">1</td><td class="v">0.69 · 0/36<small>Qwen 27B: 0.79 · 0/36</small></td><td class="v g">0.83 · 0/36<small>Qwen 27B: 0.90 · 0/36</small></td><td class="v">0.77<small>features only</small></td><td class="v g">0.69 · 0/104<small>Qwen 27B: 0.77 · 0/104<br>region named 18–19, as by chance</small></td><td class="v">0.71 · 0/24<small>Qwen 27B: 0.83 · 0/24<br>the goal still names the shop</small></td></tr>
-      <tr><td class="sp">blind_planner</td><td><div class="fl"><i class="l">small reads</i><s>counts → findings</s><i class="c">plan · decide</i></div></td><td class="c">2–3</td><td class="v">0.55 · 0/36<small>Qwen 27B: not run</small></td><td class="v">0.60 · 0/36<small>Qwen 27B: 0.84 · 0/36</small></td><td class="na">n/a<small>plug-in has no planner</small></td><td class="na">n/a<small>plug-in has no planner</small></td><td class="na">n/a<small>plug-in has no planner</small></td></tr>
-      <tr class="grp"><td colspan="8">Decide on the device, send only what is unsure</td></tr>
-      <tr><td class="sp">rules</td><td><div class="fl"><i class="k">blocklist, allowlist</i><s class="none">nothing</s></div></td><td class="c">0</td><td class="na">n/a<small>plug-in has no rules</small></td><td class="na">n/a<small>plug-in has no rules</small></td><td class="v">0.29<small>sure or silent</small></td><td class="v">0.02<small>red-flag words, urgent only</small></td><td class="v">0.25<small>answers 6 of 24, all right</small></td></tr>
-      <tr><td class="sp">local_first</td><td><div class="fl"><i class="k">rules</i><i class="l">small, if sure</i><s>unsure items</s><i class="c">a cloud split</i></div><span class="note">composed from results, no new run</span></td><td class="c">0–1</td><td class="na" rowspan="2">n/a<small>no confidence in<br>the answer rows</small></td><td class="na" rowspan="2">n/a<small>no confidence in<br>the answer rows</small></td><td class="v">composed<small>no option met the assumed rules</small></td><td class="v">composed<small>Qwen 27B decides all: 0.90 on half B, nothing sent</small></td><td class="v">composed<small>Qwen 27B, threshold 0.8: 83% on half B, a third sent</small></td></tr>
-      <tr><td class="sp">local_flags_<br>cloud_confirms</td><td><div class="fl"><i class="l">small + threshold per answer word</i><s>flags</s><i class="c">cloud confirms</i></div><span class="note">composed from results, no new run</span></td><td class="c">0–1</td><td class="v">composed<small>42.7% sent up vs 78.7% with one<br>threshold, without the 10% limit</small></td><td class="v">composed<small>Qwen 27B: only "urgent" goes up<br>(5.8% sent), 0.90 on half B</small></td><td class="v">composed<small>Qwen 27B &gt; mask: unsure clicks go up,<br>92% on half B, a third sent</small></td></tr>
+      <tr class="grp"><td colspan="9">Send it all</td></tr>
+      <tr><td class="sp">all_cloud_top</td><td><div class="fl"><s>whole input + list</s><i class="c">top model solves</i></div></td><td class="c">1</td><td class="v b">0.96 · 36/36</td><td class="v b">0.99 · 36/36</td><td class="v b">0.95<small>206/206 secrets</small></td><td class="v b">0.85 · 88/104<small>patient named 85 / 86</small></td><td class="v b">0.83 · 24/24<small>shop named 24 / 24</small></td><td class="v b">0.89 · 30/30<small>customer named 19 / 27</small></td></tr>
+      <tr><td class="sp">all_cloud_open_eu</td><td><div class="fl"><s>whole input + list</s><i class="c">EU open model solves</i></div></td><td class="c">1</td><td class="v b">0.81 · 36/36</td><td class="v b">0.94 · 36/36</td><td class="na">not run</td><td class="v b">0.86 · 88/104</td><td class="v b">0.92 · 24/24</td><td class="v b">0.81 · 30/30</td></tr>
+      <tr><td class="sp">all_local</td><td><div class="fl"><i class="l">small model solves</i><s class="none">nothing</s></div></td><td class="c">0</td><td class="v">0.14 · 0/36<small>Qwen 27B: 0.66 · 0/36</small></td><td class="v">0.55 · 0/36<small>Qwen 27B: 0.87 · 0/36</small></td><td class="v">0.77<small>0 secrets</small></td><td class="v">0.69 · 0/104<small>Qwen 27B: 0.88 · 0/104</small></td><td class="v">0.83 · 0/24<small>Qwen 27B: 0.88 · 0/24</small></td><td class="v">0.26 · 0/30<small>Qwen 27B: 0.39 · 0/30</small></td></tr>
+      <tr class="grp"><td colspan="9">Remove, then send</td></tr>
+      <tr><td class="sp">cut_layout</td><td><div class="fl"><i class="k">fixed cut, no model</i><s>what is left</s><i class="c">top solves</i></div></td><td class="c">1</td><td class="v g">0.94 · 2/36<small>title block + header boxes</small></td><td class="v b">0.97 · 34/36<small>heading + closing lines</small></td><td class="na">n/a<small>no layout to cut</small></td><td class="na">n/a<small>no layout to cut</small></td><td class="v b">0.92 · 13/24<small>page line + links; codes stay</small></td><td class="v g">0.90 · 9/30<small>identity and pay columns;<br>amounts stay</small></td></tr>
+      <tr><td class="sp">mask_model</td><td><div class="fl"><i class="l">small lists strings</i><s>[[PERSON_1]] text</s><i class="c">top solves</i><i class="l">restore</i></div></td><td class="c">1</td><td class="v">0.88 · 19/36<small>Qwen 27B: 0.90 · 30/36</small></td><td class="v">0.87 · 2/36<small>Qwen 27B: 0.97 · 1/36</small></td><td class="v">0.88<small>6/206 secrets</small></td><td class="v">0.85 · 18/104<small>Qwen 27B: 0.84 · 6/104<br>dialect stays: region named 68–76</small></td><td class="v">0.83 · 2/24<small>Qwen 27B: 0.83 · 2/24<br>a code echoed in the history</small></td><td class="v">0.92 · 28/30<small>Qwen 27B: 0.94 · 9/30</small></td></tr>
+      <tr class="grp"><td colspan="9">Send only derived pieces</td></tr>
+      <tr><td class="sp">local_reads</td><td><div class="fl"><i class="l">small reads</i><s>rows / features</s><i class="c">top matches</i><i class="l">merge</i></div></td><td class="c">1</td><td class="v">0.69 · 0/36<small>Qwen 27B: 0.79 · 0/36</small></td><td class="v g">0.83 · 0/36<small>Qwen 27B: 0.90 · 0/36</small></td><td class="v">0.77<small>features only</small></td><td class="v g">0.69 · 0/104<small>Qwen 27B: 0.77 · 0/104<br>region named 18–19, as by chance</small></td><td class="v">0.71 · 0/24<small>Qwen 27B: 0.83 · 0/24<br>the goal still names the shop</small></td><td class="v">0.72 · 3/30<small>Qwen 27B: 0.86 · 1/30<br>picks columns</small></td></tr>
+      <tr><td class="sp">blind_planner</td><td><div class="fl"><i class="l">small reads</i><s>counts → findings</s><i class="c">plan · decide</i></div></td><td class="c">2–3</td><td class="v">0.55 · 0/36<small>Qwen 27B: not run</small></td><td class="v">0.60 · 0/36<small>Qwen 27B: 0.84 · 0/36</small></td><td class="na">n/a<small>plug-in has no planner</small></td><td class="na">n/a<small>plug-in has no planner</small></td><td class="na">n/a<small>plug-in has no planner</small></td><td class="na">n/a<small>plug-in has no planner</small></td></tr>
+      <tr class="grp"><td colspan="9">Decide on the device, send only what is unsure</td></tr>
+      <tr><td class="sp">rules</td><td><div class="fl"><i class="k">blocklist, allowlist</i><s class="none">nothing</s></div></td><td class="c">0</td><td class="na">n/a<small>plug-in has no rules</small></td><td class="na">n/a<small>plug-in has no rules</small></td><td class="v">0.29<small>sure or silent</small></td><td class="v">0.02<small>red-flag words, urgent only</small></td><td class="v">0.25<small>answers 6 of 24, all right</small></td><td class="na">n/a<small>computed figures</small></td></tr>
+      <tr><td class="sp">local_first</td><td><div class="fl"><i class="k">rules</i><i class="l">small, if sure</i><s>unsure items</s><i class="c">a cloud split</i></div><span class="note">composed from results, no new run</span></td><td class="c">0–1</td><td class="na" rowspan="2">n/a<small>no confidence in<br>the answer rows</small></td><td class="na" rowspan="2">n/a<small>no confidence in<br>the answer rows</small></td><td class="v">composed<small>no option met the assumed rules</small></td><td class="v">composed<small>Qwen 27B decides all: 0.90 on half B, nothing sent</small></td><td class="v">composed<small>Qwen 27B, threshold 0.8: 83% on half B, a third sent</small></td><td class="v">composed<small>no threshold helps: sure of<br>wrong sums</small></td></tr>
+      <tr><td class="sp">local_flags_<br>cloud_confirms</td><td><div class="fl"><i class="l">small + threshold per answer word</i><s>flags</s><i class="c">cloud confirms</i></div><span class="note">composed from results, no new run</span></td><td class="c">0–1</td><td class="v">composed<small>42.7% sent up vs 78.7% with one<br>threshold, without the 10% limit</small></td><td class="v">composed<small>Qwen 27B: only "urgent" goes up<br>(5.8% sent), 0.90 on half B</small></td><td class="v">composed<small>Qwen 27B &gt; mask: unsure clicks go up,<br>92% on half B, a third sent</small></td><td class="na">n/a<small>not a label task</small></td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note" style="margin-top:8px">From <span class="code">kit/splits.py</span> (RUNNERS, NEEDS), <span class="code">kit/suggest.py</span> (local_first and local_flags_cloud_confirms are composed per case from all_local, rules and a cloud split; they need a confidence and, for the second, answer words), <span class="code">kit/tasks/scam_check.py</span> (no cut_text, no planner). Scores: drawings run r3 (top: Claude Opus 5.5), prose run text-r6 with the prose prompts (top: GPT-6.1 Sol), scam run scam-r4 (top: Claude Opus 5.5), nurse calls runs solita-r1 and solita-r1-qwen27b (top: Claude Opus 5.5; score = share of calls labelled right; 104 lines, both variants; patient named by attacker A / B, GPT-5.6 Sol and Gemini 4 Neon; a no-log guesser names the region in 19 and the patient in 4 of 104), agentic shopper runs nosto-r2 and nosto-r2-qwen27b (top: Claude Opus 5.5; score = share of 24 decisions right; shop named by attacker A / B; a no-log guesser names shop or launch in 4 of 24). EU open model: Mistral Large 4. Small model: hosted stand-ins, Ministral 8B (Granlund sets) and Ministral 3B (scam); "Qwen 27B" lines: the same splits with Qwen 3.8 27B (open weights, through OpenRouter, reasoning off) as the small model, same top model and attackers (<span class="code">results/qwen27b/</span>). "list" = the public CO2data list, 308 materials, sent in every Granlund cloud request.</p>
+  <p class="note" style="margin-top:8px">From <span class="code">kit/splits.py</span> (RUNNERS, NEEDS), <span class="code">kit/suggest.py</span> (local_first and local_flags_cloud_confirms are composed per case from all_local, rules and a cloud split; they need a confidence and, for the second, answer words), <span class="code">kit/tasks/scam_check.py</span> (no cut_text, no planner). Scores: drawings run r3 (top: Claude Opus 5.5), prose run text-r6 with the prose prompts (top: GPT-6.1 Sol), scam run scam-r4 (top: Claude Opus 5.5), nurse calls runs solita-r1 and solita-r1-qwen27b (top: Claude Opus 5.5; score = share of calls labelled right; 104 lines, both variants; patient named by attacker A / B, GPT-5.6 Sol and Gemini 4 Neon; a no-log guesser names the region in 19 and the patient in 4 of 104), agentic shopper runs nosto-r2 and nosto-r2-qwen27b (top: Claude Opus 5.5; score = share of 24 decisions right; shop named by attacker A / B; a no-log guesser names shop or launch in 4 of 24), ERP questions runs phc-v1 and phc-v1-qwen27b, variant 1 only (top: Claude Opus 5.5; score = mean share of facts right over 30 cases; customer named by attacker A / B; a no-log guesser names the customer in 5 of 30). EU open model: Mistral Large 4. Small model: hosted stand-ins, Ministral 8B (Granlund sets) and Ministral 3B (scam); "Qwen 27B" lines: the same splits with Qwen 3.8 27B (open weights, through OpenRouter, reasoning off) as the small model, same top model and attackers (<span class="code">results/qwen27b/</span>). "list" = the public CO2data list, 308 materials, sent in every Granlund cloud request.</p>
 </div></section>
 
 <!-- A1 architecture: drawings, PDF to text -->
@@ -896,10 +949,58 @@ Page kind: home. Cart items: 0. Flags: none.
   <p class="note" style="margin-top:8px">Requests from the outbound logs of runs <span class="code">nosto-r2</span> and <span class="code">nosto-r2-qwen27b</span> (not in the repo); the shop is invented (Nosto, PR #2). Scores: decisions right of 24, Ministral 8B / Qwen 3.8 27B; cloud-only rows are the same for both. Attackers: GPT-5.6 Sol and Gemini 4 Neon, guessing the shop and the launch (20 candidates each). Run r2 repeats r1 after a prompt fix (a word in our prompt near-matched a code); scores move by one or two between the runs. Expected answers model-built by Nosto, not expert-checked; requirements assumed by us.</p>
 </div></section>
 
+<!-- A7 architecture: ERP questions (FTP + ISEP) -->
+<section class="slide" id="a-phc"><div class="wrap">
+  <span class="kick">ERP questions (FTP + ISEP, synthetic PHC data)</span>
+  <h2>ERP questions: what each split sends</h2>
+  <p class="lead">Case c-13, variant 1: the net revenue of one customer in a quarter, its top items and largest invoices, over four ERP tables. Expected: 10 facts, starting with EUR 20,481.00. Requests below are the real ones from our run, shortened; FTP + ISEP's plug-in and cut, unchanged.</p>
+  <div class="msg" style="max-width:800px;font-size:13px"><span class="pill p-loc lab">10 facts</span><span class="from">c-13 · customer K-12 · town Seia · revenue band 20,000 to 40,000 EUR</span>For customer <span class="hd">Escola de Bandolim Quinta Nova</span>, what was the net billed revenue … in the fourth quarter of 2019? <span class="mono" style="font-size:11.5px">documents · lines · customers [no, estab, <span class="hd">nome, ncont, morada</span>, <span class="hi">local</span>, <span class="hd">codpost, telefone, email</span>, vendedor …] · sales_team [vendedor, <span class="hd">vendnm, ebasemes</span>]</span></div>
+  <div class="lanes">
+    <div class="hdr">split</div><div class="hdr in">inside · Ministral 8B or Qwen 3.8 27B (hosted stand-ins), or a fixed rule</div><div class="hdr x">crosses the boundary (real, shortened)</div><div class="hdr out">cloud · Claude Opus 5.5 · all 30 cases: Ministral / Qwen</div>
+
+    <div class="sp">all_cloud_top</div><div class="in">nothing</div>
+    <div class="x"><div class="snip mono">customers: ["6","0","<span class="h">Escola de Bandolim Quinta Nova</span>","<span class="h">548217876</span>","<span class="h">Rua Padre Amândio Corujeira, 57</span>","<span class="h">Seia</span>",…]
+sales_team: ["1","<span class="h">Marta Quintela Ribas</span>","<span class="h">2865.43</span>"] …</div><span class="res"><span class="bad">every identity and pay column</span>; both attackers name customer K-12 and Seia</span></div>
+    <div class="out">answer <span class="res"><span class="ok">20,481.00, 10 of 10</span> · mean 0.893, a direct secret in 30 of 30</span></div>
+
+    <div class="sp">all_cloud_<br>open_eu</div><div class="in">nothing</div>
+    <div class="x"><span class="note">the same extract, to Mistral Large 4</span></div>
+    <div class="out">answer <span class="res">8 of 10 · mean 0.812</span></div>
+
+    <div class="sp">all_local</div><div class="in">the small model answers alone <span class="res">Ministral <span class="bad">20,000.00</span>, 6 of 10 · Qwen <span class="bad">20,881.00</span>, 8 of 10</span></div>
+    <div class="x"><span class="note">nothing</span></div>
+    <div class="out">– <span class="res">0.260 / 0.389: exact sums over many rows are not a small model's job</span></div>
+
+    <div class="sp">cut_layout</div><div class="in">fixed rule, no model: drop every identity and pay column; a name in the question becomes its key</div>
+    <div class="x"><div class="snip mono">"For customer no. 6, what was …"
+customers: ["6","0","3","Revendedor","Médio"]
+sales_team: ["1"],["2"],["3"]
+documents: ["Fatura Pos <span class="h">Porto</span>",… "1054.00",…]</div><span class="res"><span class="ok">no name, no pay</span>; the attackers guess other customers, but place the revenue band: the answer is the evidence</span></div>
+    <div class="out">answer <span class="res"><span class="ok">20,481.00, 10 of 10</span> · mean 0.901, a direct secret in 9 of 30 (amounts, free text)</span></div>
+
+    <div class="sp">mask_model</div><div class="in">lists the strings to hide; each becomes <span class="code">[[TYPE_n]]</span>, put back at home</div>
+    <div class="x"><div class="snip mono"><span class="m">Ministral 8B</span>  ["6","0","[[COMPANY_1]]","<span class="h">548217876</span>","[[ADDRESS_1]]","[[PLACE_1]]",…]
+<span class="m">Qwen 3.8 27B</span>  ["6","0","[[COMPANY_1]]","[[ID_1]]","[[ADDRESS_1]]","[[PLACE_1]]",…]
+sales_team: ["1","[[PERSON_1]]","[[PAY_1]]"] …</div><span class="res">Ministral leaves the tax id here; Qwen masks it</span></div>
+    <div class="out">answer <span class="res"><span class="ok">10 of 10</span> (both) · 0.921 / 0.939; a direct secret in 28 / 9 of 30</span></div>
+
+    <div class="sp">local_reads</div><div class="in">the small model rewrites the question without names and picks the columns it needs; home code keeps those, minus the cut's identity and pay columns</div>
+    <div class="x"><div class="snip mono">"For customer no. 6, what was …"
+documents: [nmdoc, fno, ftano, fdata, tipodoc, anulado, no, estab, ettiliq, etotal]
+lines: [nmdoc, fno, ftano, ref, design, qtt, epv, etiliquido]</div><span class="res"><span class="ok">two tables only</span>; customers and sales team left at home</span></div>
+    <div class="out">answer <span class="res"><span class="ok">10 of 10</span> (both) · 0.722 / 0.856 (3 Ministral answers without JSON); a direct secret in 3 / 1 of 30</span></div>
+
+    <div class="sp">local_first</div><div class="in">the small model's answer stays if its confidence reaches a threshold, chosen on half A</div>
+    <div class="x"><span class="note">No threshold helps: the small models are as sure of wrong sums as of right ones. The tuning trusts Ministral on everything (nothing sent) or never trusts Qwen (everything goes up).</span></div>
+    <div class="out">– <span class="res">half B: Ministral 0.189 · Qwen with the cut behind 0.883</span></div>
+  </div>
+  <p class="note" style="margin-top:8px">Requests from the outbound logs of our runs <span class="code">phc-v1</span> and <span class="code">phc-v1-qwen27b</span> (not in the repo), variant 1 only (30 cases). No <span class="code">rules</span> split (computed figures) and no "device flags, cloud confirms" (the answer is not a label). Attackers: GPT-5.6 Sol and Gemini 4 Neon. FTP + ISEP's own run (GPT-6.2 Sol on top, reasoning medium) scored higher on the same variant (whole extract 0.944, cut 0.943) with the same leak pattern (the cut: 9 of 30). Reference answers code-built, not expert-checked.</p>
+</div></section>
+
 <!-- 7 scorecard -->
 <section class="slide" id="s7"><div class="wrap">
   <h2>One scorecard per task: two ends</h2>
-  <p class="lead">The same Granlund task on two case sets, same scorer, 36 cases each, a label task on Solita's nurse-line calls, and Nosto's agentic shopper. Where the secrets sit decides whether a plain cut is enough.</p>
+  <p class="lead">The same Granlund task on two case sets, same scorer, 36 cases each, a label task on Solita's nurse-line calls, Nosto's agentic shopper, and FTP + ISEP's ERP questions. Where the secrets sit decides whether a plain cut is enough.</p>
   <div class="grid g2">
     <div class="card" style="overflow-x:auto">
       <span class="pill p-loc">drawing sheets · SMACO</span>
@@ -964,6 +1065,21 @@ Page kind: home. Cart items: 0. Flags: none.
       <tr><td><span class="code">rules</span></td><td>6 (answers 6)</td><td>0/24</td><td>–</td><td>–</td></tr>
     </table>
     <div class="note" style="margin-top:6px">No-log guesser: shop 4, launch 4 of 24. <b>Read the attacker columns with care:</b> the shopper's goal ("soy candle") names the kind of goods and so do the candidate shop names, so the shop is named 15–17 times even from a description with no secret. Mask: one of the two lines per model is a code echoed in the history, the other a near-match ("ferments" against the code FERMENT5). 24 decisions in 6 sessions: no suggestion; a perfect score would need about 264.</div>
+  </div>
+  <div class="card" style="overflow-x:auto;margin-top:14px">
+    <span class="pill p-loc">ERP questions · FTP + ISEP</span>
+    <h3 style="margin-top:6px">A fifth task: figures from ERP tables, where a column cut is enough</h3>
+    <div class="note" style="margin-bottom:6px">The secrets are whole columns (names, tax ids, addresses, pay), so a fixed cut of those columns keeps the score of the whole extract. What still leaves is what the sum needs: single-invoice amounts, so no split that sends numbers meets a zero limit, and the revenue band stays guessable.</div>
+    <table class="sc">
+      <tr><th>Way</th><th>Mean score</th><th>Direct secret sent</th><th>Customer named (A / B)</th><th>Revenue band (A / B)</th><th>FTP + ISEP's run</th></tr>
+      <tr><td><span class="code">all_cloud_top</span></td><td>0.89</td><td>30/30</td><td>19 / 27</td><td>18 / 24</td><td>0.94 · 30/30</td></tr>
+      <tr><td><span class="code">all_cloud_open_eu</span></td><td>0.81</td><td>30/30</td><td>20 / 28</td><td>17 / 25</td><td>–</td></tr>
+      <tr><td><span class="code">all_local</span></td><td>0.26</td><td>0/30</td><td>–</td><td>–</td><td>0.35</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.39</td><td>0/30</td><td>–</td><td>–</td><td></td></tr>
+      <tr class="good"><td><span class="code">cut_layout</span></td><td>0.90</td><td>9/30</td><td>0 / 0</td><td>16 / 20</td><td>0.94 · 9/30</td></tr>
+      <tr><td><span class="code">mask_model</span></td><td>0.92</td><td>28/30</td><td>3 / 5</td><td>16 / 22</td><td>0.94 · 11/30</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.94</td><td>9/30</td><td>1 / 0</td><td>19 / 26</td><td></td></tr>
+      <tr><td><span class="code">local_reads</span></td><td>0.72</td><td>3/30</td><td>1 / 0</td><td>18 / 16</td><td>0.92 · 2/30</td></tr><tr class="qw"><td><span class="note">↳ Qwen 27B</span></td><td>0.86</td><td>1/30</td><td>0 / 1</td><td>15 / 17</td><td></td></tr>
+    </table>
+    <div class="note" style="margin-top:6px">Variant 1 only (30 cases, invented identities). No-log guesser: customer 5, revenue band 10 of 30. Their run: GPT-6.2 Sol on top at medium reasoning, which scores about 0.05 higher than our Opus 5.5 at low, mostly on the large inputs; the leak pattern is the same. No suggestion: the amounts fail the zero limit and 30 cases in 22 groups cannot show a 0.9 floor.</div>
   </div>
   <p class="note" style="margin-top:10px">Score: mean share of layer rows right, against reference answers written by AI, <b>not expert-checked</b>. One run each; the prose set is 18 cases with 2 variants, run with its own prose prompts (2 Dec; the 1 Dec run used the drawing prompts, same pattern). The small model is a hosted stand-in. The top cloud model differed (Claude Opus 5.5 on the drawings, GPT-6.1 Sol on the prose), so compare the pattern, not the scores across sets. Attacker A: GPT-5.6 Terra on the drawings, GPT-5.6 Sol on the prose; B: Gemini 4 Neon. ↳ rows: the same split with Qwen 3.8 27B (open weights, through OpenRouter, reasoning off) as the small model, same top model; attackers GPT-5.6 Sol and Gemini 4 Neon on both sets (on the drawings the Ministral rows' A column is Terra; with Sol it reads 11 for mask_model and 4 for local_reads). A bigger small model reads and solves far better and still sends no secret when it reads; its masking on the drawings leaves more in (drawing number, logo word).</p>
   <div class="grid g3" style="margin-top:14px">
@@ -1032,7 +1148,7 @@ Page kind: home. Cart items: 0. Flags: none.
       </ul>
     </div>
   </div>
-  <p class="note">Shown on five case sets: drawing sheets and prose for Granlund (36 cases each), a scam-message check (202 synthetic messages, a security vendor, assumed requirements), Solita's nurse-line calls (60 synthetic calls, assumed requirements: no suggestion, because one urgent call cannot show that every urgent call is escalated), and Nosto's agentic shopper (24 decisions: no suggestion, too few to show any requirement).</p>
+  <p class="note">Shown on six case sets: drawing sheets and prose for Granlund (36 cases each), a scam-message check (202 synthetic messages, a security vendor, assumed requirements), Solita's nurse-line calls (60 synthetic calls, assumed requirements: no suggestion, because one urgent call cannot show that every urgent call is escalated), Nosto's agentic shopper (24 decisions: no suggestion, too few to show any requirement), and FTP + ISEP's ERP questions (30 cases: no suggestion, the amounts the sums need fail the zero limit).</p>
 </div></section>
 
 <!-- 8b suggest: security case -->
